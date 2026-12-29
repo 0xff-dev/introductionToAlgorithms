@@ -5,7 +5,6 @@ import (
 	"time"
 )
 
-// 一个单连标+sort排序，
 type lfuNode struct {
 	Fre     int
 	Val     int
@@ -13,132 +12,114 @@ type lfuNode struct {
 	Next    *lfuNode
 }
 
-func (ln *lfuNode) Less(other *lfuNode) bool {
-	if ln.Fre == other.Fre {
-		return ln.AddTime.Before(other.AddTime)
+func (node *lfuNode) Less(other *lfuNode) bool {
+	if node.Fre == other.Fre {
+		return node.AddTime.Before(other.AddTime)
 	}
-	return ln.Fre < other.Fre
+	return node.Fre < other.Fre
 }
 
-func (ln *lfuNode) Swap(other *lfuNode) {
-	ln.Val, other.Val = other.Val, ln.Val
-	ln.Fre, other.Fre = other.Fre, ln.Fre
-	ln.AddTime, other.AddTime = other.AddTime, ln.AddTime
-}
-
+// lfuList keeps the least frequent item first. Ties favor the older item for
+// eviction. Lookups and sorted insertion take linear time.
 type lfuList struct {
 	header, tail *lfuNode
-	size         int // page size
-	length       int // length of list
+	size         int
+	length       int
 }
 
 func NewLFUList() *lfuList {
-	return &lfuList{header: nil, size: 5, length: 0}
+	return &lfuList{size: 5}
 }
 
 func (l *lfuList) Add(node *lfuNode) {
-	if l.header == nil {
-		l.header = node
-		l.tail = l.header
+	if node == nil || l.size <= 0 {
 		return
 	}
-
+	l.Delete(node)
 	if l.length == l.size {
-		// todo delete tail node
-		l.Delete(l.tail)
+		l.Delete(l.header)
 	}
-	walker := l.header
-	for ; walker.Next != nil; walker = walker.Next {
+	l.insert(node)
+}
+
+func (l *lfuList) insert(node *lfuNode) {
+	link := &l.header
+	for *link != nil && !node.Less(*link) {
+		link = &(*link).Next
 	}
-	walker.Next = node
-	l.tail = node
-	// add to header
+	node.Next = *link
+	*link = node
+	if node.Next == nil {
+		l.tail = node
+	}
 	l.length++
-	l.Sort()
 }
 
 func (l *lfuList) Delete(node *lfuNode) {
-	if node == l.header {
-		l.header = l.header.Next
+	if node == nil {
 		return
 	}
-	walker := &l.header
-	for *walker != nil {
-		entry := *walker
-		if entry == node {
-			*walker = entry.Next
+	var previous *lfuNode
+	link := &l.header
+	for *link != nil {
+		if *link == node {
+			*link = node.Next
+			if l.tail == node {
+				l.tail = previous
+			}
+			node.Next = nil
+			l.length--
 			return
 		}
-		walker = &(entry.Next)
+		previous = *link
+		link = &previous.Next
 	}
 }
 
 func (l *lfuList) Find(key int) *lfuNode {
-	walker := l.header
-	for ; walker != nil; walker = walker.Next {
-		if walker.Val == key {
-			return walker
+	for node := l.header; node != nil; node = node.Next {
+		if node.Val == key {
+			return node
 		}
 	}
 	return nil
 }
 
 func (l *lfuList) Dis() {
-	walker := l.header
-	for walker != nil {
-		fmt.Printf("Fre: %d, Val: %d, Time: %s\n", walker.Fre, walker.Val, walker.AddTime)
-		walker = walker.Next
+	for node := l.header; node != nil; node = node.Next {
+		fmt.Printf("Fre: %d, Val: %d, Time: %s\n", node.Fre, node.Val, node.AddTime)
 	}
 }
 
-// sort object by frequency
-func (lfu *lfuList) Sort() {
-	sort(lfu.header, nil)
-}
-
-func sort(start, end *lfuNode) {
-	if start == end || start.Next == end {
-		return
-	}
-
-	aim := start
-	pre, walker := start, start.Next
-	for walker != nil {
-		if walker.Less(aim) {
-			pre = pre.Next
-			walker.Swap(pre)
-		}
-		walker = walker.Next
+func (l *lfuList) Sort() {
+	node := l.header
+	l.header, l.tail, l.length = nil, nil, 0
+	for node != nil {
+		next := node.Next
+		l.insert(node)
+		node = next
 	}
 }
 
-// todo add lfuCache struct and impl get, set
-
-func (lfu *lfuList) Get(key int) *lfuNode {
-	node := lfu.Find(key)
+func (l *lfuList) Get(key int) *lfuNode {
+	node := l.Find(key)
 	if node == nil {
 		return nil
 	}
-
-	// add fre
+	l.Delete(node)
 	node.Fre++
-	lfu.Sort()
+	l.insert(node)
 	return node
 }
 
-func (lfu *lfuList) Set(key, newKey int) {
-	node := lfu.Find(key)
+func (l *lfuList) Set(key, newKey int) {
+	node := l.Find(key)
 	if node == nil {
-		n := &lfuNode{
-			Fre:     1,
-			Val:     newKey,
-			AddTime: time.Now(),
-			Next:    nil,
-		}
-		lfu.Add(n)
+		l.Add(&lfuNode{Fre: 1, Val: newKey, AddTime: time.Now()})
 		return
 	}
+	l.Delete(node)
 	node.Fre++
 	node.Val = newKey
-	lfu.Sort()
+	l.insert(node)
 }

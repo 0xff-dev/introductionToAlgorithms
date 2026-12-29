@@ -45,43 +45,6 @@ func (bt *bTreeNode) String() {
 	}
 }
 
-func (bt *bTreeNode) merge(other *bTreeNode, k int) {
-	fmt.Println("merge ----", *bt)
-	fmt.Println("other node---- ", *other)
-	bt.Keys[t] = k
-	for idx := 1; idx <= other.N; idx++ {
-		bt.Keys[t+idx] = other.Keys[idx]
-		bt.Childes[t+idx-1] = other.Childes[idx-1]
-	}
-	bt.Childes[t+other.N] = other.Childes[other.N]
-	bt.N = t+other.N
-}
-
-func (bt *bTreeNode) shiftLeft(start int) {
-	for idx := start+1; idx <= bt.N; idx++ {
-		bt.Keys[idx-1] = bt.Keys[idx]
-		bt.Childes[idx-1] = bt.Childes[idx]
-	}
-	bt.Keys[bt.N], bt.Childes[bt.N] = 0, nil
-	bt.N--
-}
-
-func (bt *bTreeNode) shiftRight(start int) {
-	if bt.N == 2*t-1 {
-		fmt.Println("full can't move")
-		return
-	}
-	for idx := bt.N+1; idx > start; idx-- {
-		bt.Keys[idx] = bt.Keys[idx-1]
-		bt.Childes[idx] = bt.Childes[idx-1]
-	}
-	bt.Keys[start] = 0
-	if start == 1 {
-		bt.Childes[start-1] = nil
-	}
-	bt.N++
-}
-
 func newbTreeNode() *bTreeNode {
 	return &bTreeNode{
 		N:       0,
@@ -91,8 +54,10 @@ func newbTreeNode() *bTreeNode {
 	}
 }
 
-// todo insert
 func (bt *bTree) Insert(k int) {
+	if bt.Root == nil {
+		bt.Root = newbTreeNode()
+	}
 	root := bt.Root
 	if root.N == 2*t-1 {
 		// full
@@ -107,7 +72,6 @@ func (bt *bTree) Insert(k int) {
 	}
 	bTreeInsertNonFull(root, k)
 }
-
 
 func bTreeSearch(root *bTreeNode, k int) *bTreeNode {
 	if root == nil {
@@ -128,38 +92,27 @@ func bTreeSearch(root *bTreeNode, k int) *bTreeNode {
 	return bTreeSearch(root.Childes[index-1], k)
 }
 
-// todo create btree, insert data into tree.
-// 0 1 2 3 4 5 keys
-// 0 1 2 3 4 5 child
-func bTreeSplitChild(root *bTreeNode, idx int) {
-	node := newbTreeNode()
-	y := root.Childes[idx]
-	node.Leaf = y.Leaf
-	node.N = t-1
+// bTreeSplitChild splits a full child of a non-full parent.
+func bTreeSplitChild(root *bTreeNode, index int) {
+	left := root.Childes[index]
+	right := newbTreeNode()
+	right.Leaf = left.Leaf
+	right.N = t - 1
+	median := left.Keys[t]
 
-	// 分裂节点x的右侧部分放到新的节点
-	for j := 1; j < t; j++ {
-		node.Keys[j] = y.Keys[j+t]
-		y.Keys[j+t] = 0
+	copy(right.Keys[1:t], left.Keys[t+1:2*t])
+	clear(left.Keys[t : 2*t])
+	if !left.Leaf {
+		copy(right.Childes[:t], left.Childes[t:2*t])
+		clear(left.Childes[t : 2*t])
 	}
+	left.N = t - 1
 
-	if !y.isLeaf() {
-		// copy child
-		for j := 0; j < t; j++ {
-			node.Childes[j] = y.Childes[j+t]
-			y.Childes[j+t] = nil
-		}
-	}
-
-	y.N = t-1
-	for j := root.N+1; j > idx; j-- {
-		root.Childes[j] = root.Childes[j-1]
-		root.Keys[j] = root.Keys[j-1]
-	}
-	root.Childes[idx+1] = node
-	root.Keys[idx+1] = y.Keys[t]
+	copy(root.Keys[index+2:root.N+2], root.Keys[index+1:root.N+1])
+	copy(root.Childes[index+2:root.N+2], root.Childes[index+1:root.N+1])
+	root.Keys[index+1] = median
+	root.Childes[index+1] = right
 	root.N++
-	// todo write disk
 }
 
 func bTreeInsertNonFull(root *bTreeNode, k int) {
@@ -175,7 +128,7 @@ func bTreeInsertNonFull(root *bTreeNode, k int) {
 		// todo write disk
 		return
 	}
-	for i>=1 && k < root.Keys[i] {
+	for i >= 1 && k < root.Keys[i] {
 		i--
 	}
 
@@ -183,7 +136,7 @@ func bTreeInsertNonFull(root *bTreeNode, k int) {
 		// full, split
 		bTreeSplitChild(root, i)
 		// Compare with the figures that have been raised
-		if k > root.Keys[i] {
+		if k >= root.Keys[i+1] {
 			i++
 		}
 	}
@@ -191,146 +144,111 @@ func bTreeInsertNonFull(root *bTreeNode, k int) {
 }
 
 func (bt *bTreeNode) isLeaf() bool {
-	for idx := 0; idx <= bt.N; idx++ {
-		if bt.Childes[idx] != nil {
-			return false
-		}
-	}
-	return true
+	return bt.Leaf
 }
 
-/*
-1. 如果k在节点x中，切x是叶子节点，直接删除即可
-2. 如果k在x节点汇总，但是x是内部节点, 做以下操作
-	a. 如果x的前于k的子节点y至少包含t个关键字，找出k在以y为根的子树中的前驱k`, 递归的删除k`,在x中用k`代替k.
-	b. 如果y的关键字少于t，则检查位于k后的子节点z，如果z至少包含t个关键字，找出k在z中的后继k`, 递归的删除k`, 在x中用k`代替k
-	c. 否则，如果y和z的关键字个数都是t-1， 则将k和z的全部合并到y，这样x失去了k和指向z的指针，并且y现在包含2t-1个关键字，释放z，并递归的从y删除k
-3. 关键字不在x节点，确定包含k的子树的根x.c[i], 如果x.c[i]只有t-1个关键字
-	a. 如果他的相邻的兄弟有一个至少有t个关键字，则将x重的某个值降至到x.c[i], x.c[i]相邻的左或者右兄弟的一个关键字提上去。将相应的孩子指针移动到x.c[i]
-    b. 如果相邻的兄弟都只有t-1个关键字
- */
-func bTreeDeleteItem(root *bTreeNode, k int) {
-	if root == nil {
+// Delete removes one occurrence of k, if present.
+func (bt *bTree) Delete(k int) {
+	if bt.Root == nil {
 		return
 	}
+	bTreeDeleteItem(bt.Root, k)
+	if bt.Root.N == 0 && !bt.Root.Leaf {
+		bt.Root = bt.Root.Childes[0]
+	}
+}
 
-	fmt.Println("root: ", root)
+func bTreeDeleteItem(node *bTreeNode, key int) {
 	index := 1
-	for ; index <= root.N && k > root.Keys[index]; index++{}
-	fmt.Println("index: ", k, "-----", index)
-	if index > root.N {
-		index--
+	for index <= node.N && key > node.Keys[index] {
+		index++
 	}
-
-	if k == root.Keys[index] {
-		if root.isLeaf() {
-			// condition 1
-			fmt.Println("here ------")
-			for i := index+1; i <= root.N; i++ {
-				root.Keys[i-1] = root.Keys[i]
+	if index <= node.N && key == node.Keys[index] {
+		if node.Leaf {
+			copy(node.Keys[index:node.N], node.Keys[index+1:node.N+1])
+			node.Keys[node.N] = 0
+			node.N--
+			return
+		}
+		left, right := node.Childes[index-1], node.Childes[index]
+		switch {
+		case left.N >= t:
+			predecessor := left
+			for !predecessor.Leaf {
+				predecessor = predecessor.Childes[predecessor.N]
 			}
-			root.N--
-			return
-		}
-
-		if root.Childes[index-1].N >= t {
-			// condition 2a
-			// 按照节点乡下查找，最右侧的一个节点。的值
-			tmpNode := nodePrecursor(root.Childes[index-1])
-			fmt.Println("find precursor: ", tmpNode)
-			root.Keys[index] = tmpNode.Keys[tmpNode.N]
-			bTreeDeleteItem(root.Childes[index-1], tmpNode.Keys[tmpNode.N])
-			return
-		}
-
-		if root.Childes[index].N >= t {
-			// condition 2b
-			tmpNode := nodeSuccessor(root.Childes[index])
-			root.Keys[index] = tmpNode.Keys[0]
-			bTreeDeleteItem(root.Childes[index], tmpNode.Keys[0])
-			return
-		}
-
-		if root.Childes[index-1].N == t-1 && root.Childes[index].N == t-1 {
-			// condition 2c, shift and merge
-			// merge
-			root.Childes[index-1].merge(root.Childes[index], k)
-			// shift
-			for idx := index+1; idx <= root.N; idx++ {
-				root.Keys[idx-1] = root.Keys[idx]
-				root.Childes[idx-1] = root.Childes[idx]
+			node.Keys[index] = predecessor.Keys[predecessor.N]
+			bTreeDeleteItem(left, node.Keys[index])
+		case right.N >= t:
+			successor := right
+			for !successor.Leaf {
+				successor = successor.Childes[0]
 			}
-			root.N--
-			bTreeDeleteItem(root.Childes[index-1], k)
+			node.Keys[index] = successor.Keys[1]
+			bTreeDeleteItem(right, node.Keys[index])
+		default:
+			bTreeDeleteItem(node.mergeChildren(index), key)
 		}
 		return
 	}
-
-	if root.isLeaf() {
-		fmt.Println("root: ", root.Keys, " childs: ", root.Childes)
-		fmt.Println("key ", k, " isn't in tree")
+	if node.Leaf {
 		return
 	}
-	tmpRoot := root.Childes[index]
-	if k < root.Keys[root.N] {
-		tmpRoot = root.Childes[index-1]
-	}
-	if tmpRoot.N == t-1 {
-		// right brother
-		if root.Childes[index].N >= t {
-			// up
-			n := root.Childes[index].Keys[1]
-			children := root.Childes[index].Childes[0]
-			currentVal := root.Keys[index]
-			tmpRoot.Keys[tmpRoot.N+1] = currentVal
-			tmpRoot.Childes[tmpRoot.N+1] = children
-			tmpRoot.N++
-			root.Keys[index] = n
 
-			// shift right brother
-			root.Childes[index].shiftLeft(1)
-			bTreeDeleteItem(tmpRoot, k)
-			return
-		}
-		if index > 1 {
-			// when index > 1, node has left brother
-			if root.Childes[index-2].N >= t {
-				// up
-				tn := root.Childes[index-2]
-				n := tn.Keys[tn.N]
-				child := tn.Childes[tn.N]
-				tn.N--
-				currentVal := root.Keys[index-1]
-				root.Keys[index-1] = n
-				tmpRoot.shiftRight(1)
-				tmpRoot.Keys[0] = currentVal
-				tmpRoot.Childes[0] = child
-				bTreeDeleteItem(tmpRoot, k)
-				return
-			}
-		}
-		//tmpRoot.N++
-		//tmpRoot.Keys[tmpRoot.N] = root.Keys[index]
-		tmpRoot.merge(root.Childes[index], root.Keys[index])
-		if root.N == 1 {
-			root = tmpRoot
-			root.Leaf = false
+	childIndex := index - 1
+	child := node.Childes[childIndex]
+	if child.N == t-1 {
+		switch {
+		case childIndex > 0 && node.Childes[childIndex-1].N >= t:
+			node.borrowFromLeft(childIndex)
+		case childIndex < node.N && node.Childes[childIndex+1].N >= t:
+			node.borrowFromRight(childIndex)
+		case childIndex < node.N:
+			child = node.mergeChildren(childIndex + 1)
+		default:
+			child = node.mergeChildren(childIndex)
 		}
 	}
-
-	bTreeDeleteItem(tmpRoot, k)
+	bTreeDeleteItem(child, key)
 }
 
-func nodePrecursor(node *bTreeNode) *bTreeNode {
-	if !node.isLeaf() {
-		return nodePrecursor(node.Childes[node.N])
-	}
-	return node
+// The separator is a key index, so its children are separator-1 and separator.
+func (node *bTreeNode) mergeChildren(separator int) *bTreeNode {
+	left, right := node.Childes[separator-1], node.Childes[separator]
+	left.Keys[left.N+1] = node.Keys[separator]
+	copy(left.Keys[left.N+2:], right.Keys[1:right.N+1])
+	copy(left.Childes[left.N+1:], right.Childes[:right.N+1])
+	left.N += right.N + 1
+
+	copy(node.Keys[separator:node.N], node.Keys[separator+1:node.N+1])
+	copy(node.Childes[separator:node.N], node.Childes[separator+1:node.N+1])
+	node.Keys[node.N], node.Childes[node.N] = 0, nil
+	node.N--
+	return left
 }
 
-func nodeSuccessor(node *bTreeNode) *bTreeNode {
-	if !node.isLeaf() {
-		return nodeSuccessor(node.Childes[0])
-	}
-	return node
+func (node *bTreeNode) borrowFromLeft(index int) {
+	left, child := node.Childes[index-1], node.Childes[index]
+	copy(child.Keys[2:child.N+2], child.Keys[1:child.N+1])
+	copy(child.Childes[1:child.N+2], child.Childes[:child.N+1])
+	child.Keys[1] = node.Keys[index]
+	child.Childes[0] = left.Childes[left.N]
+	child.N++
+
+	node.Keys[index] = left.Keys[left.N]
+	left.Keys[left.N], left.Childes[left.N] = 0, nil
+	left.N--
+}
+
+func (node *bTreeNode) borrowFromRight(index int) {
+	child, right := node.Childes[index], node.Childes[index+1]
+	child.N++
+	child.Keys[child.N] = node.Keys[index+1]
+	child.Childes[child.N] = right.Childes[0]
+
+	node.Keys[index+1] = right.Keys[1]
+	copy(right.Keys[1:right.N], right.Keys[2:right.N+1])
+	copy(right.Childes[:right.N], right.Childes[1:right.N+1])
+	right.Keys[right.N], right.Childes[right.N] = 0, nil
+	right.N--
 }

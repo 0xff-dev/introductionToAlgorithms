@@ -5,10 +5,7 @@
 // 4. put C --> |C A|
 package cache
 
-import (
-	"fmt"
-	"log"
-)
+import "fmt"
 
 const maxPageSize = 3
 
@@ -112,26 +109,20 @@ func (l *lru) Get(key string) pageInterface {
 }
 
 func (l *lru) Set(i pageInterface) {
-	// if the result of get function isn't equal -1, the list will update
-	if l.Get(i.String()).Int() == -1 {
-		if l.List.Size == maxPageSize {
-			log.Println("max page size")
-			// max page size, delete first item and add new
-			v := l.Map[l.List.Header.Val.String()]
-			// delete head and add new node
-			l.List.Delete(v)
-		}
-
-		newPageNode := &pageNode{
-			Pre:  nil,
-			Next: nil,
-			Val:  i,
-		}
-		l.Map[i.String()] = newPageNode
-		l.List.Add(newPageNode)
-		log.Printf("add new key %s", i.String())
+	key := i.String()
+	if page, exists := l.Map[key]; exists {
+		l.List.Delete(page)
+		l.List.Add(page)
 		return
 	}
 
-	log.Printf("key %s already exists", i.String())
+	if l.List.Size == maxPageSize {
+		oldest := l.List.Header
+		delete(l.Map, oldest.Val.String())
+		l.List.Delete(oldest)
+	}
+
+	page := &pageNode{Val: i}
+	l.Map[key] = page
+	l.List.Add(page)
 }

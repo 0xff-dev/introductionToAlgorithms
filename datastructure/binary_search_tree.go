@@ -105,10 +105,10 @@ func GetNode(tNode *treeNode, left bool) (*treeNode, *treeNode) {
 	return father, tNode
 }
 
-//若一个节点有左子树，那么该节点的前驱节点是其左子树中val值最大的节点（也就是左子树中所谓的rightMostNode）
-//若一个节点没有左子树，那么判断该节点和其父节点的关系
-//2.1 若该节点是其父节点的右边孩子，那么该节点的前驱结点即为其父节点。
-//2.2 若该节点是其父节点的左边孩子，那么需要沿着其父亲节点一直向树的顶端寻找，直到找到一个节点P，P节点是其父节点Q的右边孩子（可参考例子2的前驱结点是1），那么Q就是该节点的后继节点
+// 若一个节点有左子树，那么该节点的前驱节点是其左子树中val值最大的节点（也就是左子树中所谓的rightMostNode）
+// 若一个节点没有左子树，那么判断该节点和其父节点的关系
+// 2.1 若该节点是其父节点的右边孩子，那么该节点的前驱结点即为其父节点。
+// 2.2 若该节点是其父节点的左边孩子，那么需要沿着其父亲节点一直向树的顶端寻找，直到找到一个节点P，P节点是其父节点Q的右边孩子（可参考例子2的前驱结点是1），那么Q就是该节点的后继节点
 func (tNode *treeNode) Predecessor(val int) *treeNode {
 	selfNode, rootIndex, firstParent := tNode.FindParent(val, true)
 	if selfNode == nil {
@@ -210,49 +210,40 @@ func insert(root *treeNode, val int) {
 // 3. 有连个孩子，那么需要找目标节点的后继，
 // 目前首先有点啰嗦，周末精简
 func DeleteNode(root **treeNode, val int) {
-	selfNode, father, _ := (*root).FindParent(val, false)
-	if selfNode == nil {
+	if root == nil {
 		return
 	}
-	if selfNode.Left == nil {
-		if father == nil {
-			*root = (*root).Right
-			fmt.Println("root", root)
-			return
-		}
-		if selfNode == father.Right {
-			father.Right = selfNode.Right
-		} else {
-			father.Left = selfNode.Right
-		}
-		return
-	}
-	if selfNode.Right == nil {
-		if father == nil {
-			*root = (*root).Left
-			return
-		}
-		if selfNode == father.Right {
-			father.Right = selfNode.Left
-		} else {
-			father.Left = selfNode.Left
-		}
+	node, parent, _ := (*root).FindParent(val, false)
+	if node == nil {
 		return
 	}
 
-	successorFather, successorNode := GetNode(selfNode.Right, false)
-	if successorNode != selfNode.Right {
-		successorFather.Left = successorNode.Right
-		successorNode.Right = selfNode.Right
-	}
-	successorNode.Left = selfNode.Left
-	if father != nil {
-		if father.Left == selfNode {
-			father.Left = successorNode
-		} else {
-			father.Right = successorNode
+	replacement := node.Right
+	if node.Right == nil {
+		replacement = node.Left
+	} else if node.Left != nil {
+		successorParent, successor := GetNode(node.Right, false)
+		if successorParent != nil {
+			successorParent.Left = successor.Right
+			if successor.Right != nil {
+				successor.Right.Parent = successorParent
+			}
+			successor.Right = node.Right
+			successor.Right.Parent = successor
 		}
+		successor.Left = node.Left
+		successor.Left.Parent = successor
+		replacement = successor
+	}
+
+	if parent == nil {
+		*root = replacement
+	} else if parent.Left == node {
+		parent.Left = replacement
 	} else {
-		*root = successorNode
+		parent.Right = replacement
+	}
+	if replacement != nil {
+		replacement.Parent = parent
 	}
 }

@@ -40,7 +40,7 @@ func (self *List) sort(start, end *listNode) {
 	}
 	compareNode := start
 	pre, walker := start, start.next
-	for walker != nil {
+	for walker != end {
 		if walker.data.Less(compareNode.data) {
 			pre = pre.next
 			walker.data.Swap(pre.data)
@@ -58,14 +58,25 @@ func (self *List) Print() {
 	}
 }
 
+// SetCircle connects the tail to the node at index, counted from zero.
+// An invalid index or a list that already has a cycle is left alone.
 func (self *List) SetCircle(index int) {
-	step, walker, aimNode := 0, self.Head, self.Head
-	for ; walker.next != nil; walker, step = walker.next, step+1 {
+	if index < 0 || self.Head == nil {
+		return
+	}
+	if hasCycle, _ := self.HasCircle(); hasCycle {
+		return
+	}
+	var tail, aimNode *listNode
+	for step, walker := 0, self.Head; walker != nil; step, walker = step+1, walker.next {
 		if step == index {
 			aimNode = walker
 		}
+		tail = walker
 	}
-	walker.next = aimNode
+	if aimNode != nil {
+		tail.next = aimNode
+	}
 }
 
 func (self *List) HasCircle() (bool, *listNode) {

@@ -65,12 +65,7 @@ func (set Set) IsSubset(other Set) bool {
 }
 
 func (set Set) IsSuperSet(other Set) bool {
-	for k := range set {
-		if _, ok := other[k]; !ok {
-			return false
-		}
-	}
-	return true
+	return other.IsSubset(set)
 }
 
 func (set Set) SymmetricDifference(other Set) Set {

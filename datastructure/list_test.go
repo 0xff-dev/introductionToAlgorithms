@@ -2,9 +2,8 @@ package datastructure
 
 import (
 	"fmt"
-	"math/rand"
+	"slices"
 	"testing"
-	"time"
 )
 
 type testType struct {
@@ -25,21 +24,36 @@ func (self *testType) Print() {
 }
 
 func TestList_Sort(t *testing.T) {
-	list := New()
-	for cnt := 0; cnt < 6; cnt++ {
-		num := rand.New(rand.NewSource(time.Now().UnixNano())).Intn(100)
-		list.InsertTail(&testType{num})
+	for _, values := range [][]int{nil, {1}, {3, 1, 2, 0, 4}, {4, 0, 1, 3, 2}, {2, 2, 1, 3, 2}} {
+		list := New()
+		for _, value := range values {
+			list.InsertTail(&testType{value})
+		}
+		list.Sort()
+		want := slices.Clone(values)
+		slices.Sort(want)
+		if got := listValues(list); !slices.Equal(got, want) {
+			t.Fatalf("sort %v = %v, want %v", values, got, want)
+		}
+		list.Reverse(true)
+		slices.Reverse(want)
+		if got := listValues(list); !slices.Equal(got, want) {
+			t.Fatalf("recursive reverse = %v, want %v", got, want)
+		}
+		list.Reverse(false)
+		slices.Reverse(want)
+		if got := listValues(list); !slices.Equal(got, want) {
+			t.Fatalf("iterative reverse = %v, want %v", got, want)
+		}
 	}
-	list.Print()
-	list.Sort()
-	fmt.Println("-------- sort ----------")
-	list.Print()
-	fmt.Println("----- reverse -----")
-	list.Reverse(true)
-	list.Print()
-	fmt.Print("------- reverse recursive false-----")
-	list.Reverse(false)
-	list.Print()
+}
+
+func listValues(list *List) []int {
+	var values []int
+	for node := list.Head; node != nil; node = node.next {
+		values = append(values, node.data.(*testType).Int)
+	}
+	return values
 }
 
 func TestList_CycleNode(t *testing.T) {
@@ -47,12 +61,15 @@ func TestList_CycleNode(t *testing.T) {
 	for in := 0; in < 6; in++ {
 		list.InsertTail(&testType{in})
 	}
+	New().SetCircle(0)
+	list.SetCircle(-1)
+	list.SetCircle(6)
+	if hasCycle, _ := list.HasCircle(); hasCycle {
+		t.Fatal("invalid cycle index created a cycle")
+	}
+	list.SetCircle(5)
 	list.SetCircle(3)
-
-	hasCycle, node := list.HasCircle()
-	fmt.Println("has cycle: ", hasCycle, " meeting node: ", node.data)
-	if hasCycle {
-		cycleNode := list.CircleNode()
-		fmt.Println("cycle node: ", cycleNode.data)
+	if node := list.CircleNode(); node == nil || node.data.(*testType).Int != 5 || node.next != node {
+		t.Fatal("cycle should start at the tail and remain unchanged on a second call")
 	}
 }

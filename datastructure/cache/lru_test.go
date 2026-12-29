@@ -3,52 +3,29 @@ package cache
 import "testing"
 
 func TestLRU(t *testing.T) {
-	l := &lru{
-		List: &pageList{
-			Header: nil,
-			Size:   0,
-		},
-		Map: map[string]*pageNode{},
+	cache := &lru{List: &pageList{}, Map: make(map[string]*pageNode)}
+	for _, page := range []pageData{1, 2, 3} {
+		cache.Set(page)
+	}
+	cache.Get("1")
+	cache.Set(pageData(4))
+	if _, exists := cache.Map["2"]; exists {
+		t.Fatal("the least recently used page is still in the map")
 	}
 
-	l.Set(pageData(1))
-	// 1
-	l.List.Display()
-	l.Set(pageData(2))
-	// 1 2
-	l.List.Display()
-	l.Get("1")
-	// 2 1
-	l.List.Display()
-
-	l.Set(pageData(3))
-	// 2 1 3
-	l.List.Display()
-	l.Set(pageData(4))
-	// 1 3 4
-	l.List.Display()
-	l.Get("3")
-	// 1 4 3
-	l.List.Display()
-
-	l.Set(pageData(1))
-	// 4 3 1
-	l.List.Display()
-}
-
-func TestDoublyLinkList(t *testing.T) {
-	l := pageList{}
-	for i := 0; i < 5; i++ {
-		l.Add(&pageNode{
-			Pre:  nil,
-			Next: nil,
-			Val:  pageData(i),
-		})
+	cache.Set(pageData(2))
+	if _, exists := cache.Map["3"]; exists || cache.Get("2").Int() != 2 {
+		t.Fatal("reinserting an evicted page did not evict the current oldest page")
 	}
-	l.Display()
-	for i := 0; i < 5; i++ {
-		l.Delete(l.Header)
-		l.Display()
+
+	cache.Set(pageData(-1))
+	cache.Set(pageData(-1))
+	if len(cache.Map) != maxPageSize || cache.List.Size != maxPageSize {
+		t.Fatalf("map size %d and list size %d should both be %d", len(cache.Map), cache.List.Size, maxPageSize)
 	}
-	t.Log(l.Header == nil)
+	for page, remaining := cache.List.Header, cache.List.Size; remaining > 0; page, remaining = page.Next, remaining-1 {
+		if cache.Map[page.Val.String()] != page || page.Next.Pre != page || page.Pre.Next != page {
+			t.Fatal("map and circular list disagree")
+		}
+	}
 }

@@ -122,90 +122,100 @@ func (rb *RBTree) Insert(val int) {
 	rb.InsertFixup(node)
 }
 
+func isRed(node *treeNode) bool {
+	return node != nil && node.Color == RED
+}
+
 func (rb *RBTree) DeleteFixup(node *treeNode) {
-	for (node == nil || node.Color == BLACk) && node != rb.Root {
-		if node == node.Parent.Left {
-			// left children
-			brother := node.Parent.Right
-			if brother.Color == RED {
-				brother.Color = BLACk
-				rb.rbLeftRotate(node.Parent)
-				node.Parent.Color = RED
-				brother = node.Parent.Right
+	if node != nil {
+		rb.deleteFixup(node, node.Parent)
+	}
+}
+
+func (rb *RBTree) deleteFixup(node, parent *treeNode) {
+	for node != rb.Root && !isRed(node) {
+		if node == parent.Left {
+			sibling := parent.Right
+			if isRed(sibling) {
+				sibling.Color = BLACk
+				parent.Color = RED
+				rb.rbLeftRotate(parent)
+				sibling = parent.Right
 			}
-			if (brother.Left == nil || brother.Left.Color == BLACk) && (brother.Right == nil || brother.Right.Color == BLACk) {
-				brother.Color = RED
-				node = node.Parent
-			} else {
-				if brother.Right == nil || brother.Right.Color == BLACk {
-					if brother.Left != nil {
-						brother.Left.Color = BLACk
-					}
-					brother.Color = RED
-					rb.rbRightRotate(brother)
-					brother = node.Parent.Right
+			if sibling == nil || !isRed(sibling.Left) && !isRed(sibling.Right) {
+				if sibling != nil {
+					sibling.Color = RED
 				}
-				brother.Color = node.Parent.Color
-				node.Parent.Color = BLACk
-				brother.Right.Color = BLACk
-				rb.rbLeftRotate(node.Parent)
-				node = rb.Root
+				node, parent = parent, parent.Parent
+				continue
 			}
+			if !isRed(sibling.Right) {
+				sibling.Left.Color = BLACk
+				sibling.Color = RED
+				rb.rbRightRotate(sibling)
+				sibling = parent.Right
+			}
+			sibling.Color = parent.Color
+			parent.Color = BLACk
+			sibling.Right.Color = BLACk
+			rb.rbLeftRotate(parent)
 		} else {
-			// right children
-			brother := node.Parent.Left
-			if brother.Color == RED {
-				brother.Color = BLACk
-				node.Parent.Color = RED
-				rb.rbRightRotate(node.Parent)
-				brother = node.Left
+			sibling := parent.Left
+			if isRed(sibling) {
+				sibling.Color = BLACk
+				parent.Color = RED
+				rb.rbRightRotate(parent)
+				sibling = parent.Left
 			}
-			if (brother.Left == nil || brother.Left.Color == BLACk) && (brother.Right == nil || brother.Right.Color == BLACk) {
-				brother.Color = RED
-				node = node.Parent
-			} else {
-				if brother.Left == nil || brother.Left.Color == BLACk {
-					if brother.Right != nil {
-						brother.Right.Color = BLACk
-					}
-					brother.Color = RED
-					rb.rbLeftRotate(brother)
-					brother = node.Parent
+			if sibling == nil || !isRed(sibling.Left) && !isRed(sibling.Right) {
+				if sibling != nil {
+					sibling.Color = RED
 				}
-				brother.Color = node.Parent.Color
-				brother.Left.Color = BLACk
-				node.Parent.Color = BLACk
-				rb.rbRightRotate(node.Parent)
-				node = rb.Root
+				node, parent = parent, parent.Parent
+				continue
 			}
+			if !isRed(sibling.Left) {
+				sibling.Right.Color = BLACk
+				sibling.Color = RED
+				rb.rbLeftRotate(sibling)
+				sibling = parent.Left
+			}
+			sibling.Color = parent.Color
+			parent.Color = BLACk
+			sibling.Left.Color = BLACk
+			rb.rbRightRotate(parent)
 		}
+		node = rb.Root
 	}
 	if node != nil {
 		node.Color = BLACk
 	}
 }
 
-// root
+// Delete removes a node from this tree. The node must belong to the tree.
 func (rb *RBTree) Delete(node *treeNode) {
 	if node == nil {
 		return
 	}
-	color := node.Color
-	var fixupNode, successor *treeNode
-	if node.Left == nil {
-		fixupNode = node.Left
-		rb.RB_TRANSPLANT(node, node.Left)
-	} else if node.Right == nil {
-		fixupNode = node.Right
-		rb.RB_TRANSPLANT(node, node.Right)
-	} else {
-		// find node successor
-		_, successor = GetNode(node, true)
-		color = successor.Color
-		fixupNode = successor.Right
+
+	removedColor := node.Color
+	parent := node.Parent
+	var replacement *treeNode
+	switch {
+	case node.Left == nil:
+		replacement = node.Right
+		rb.RB_TRANSPLANT(node, replacement)
+	case node.Right == nil:
+		replacement = node.Left
+		rb.RB_TRANSPLANT(node, replacement)
+	default:
+		_, successor := GetNode(node.Right, false)
+		removedColor = successor.Color
+		replacement = successor.Right
+		parent = successor
 		if successor.Parent != node {
-			// 更换
-			rb.RB_TRANSPLANT(successor, successor.Right)
+			parent = successor.Parent
+			rb.RB_TRANSPLANT(successor, replacement)
 			successor.Right = node.Right
 			successor.Right.Parent = successor
 		}
@@ -214,9 +224,11 @@ func (rb *RBTree) Delete(node *treeNode) {
 		successor.Left.Parent = successor
 		successor.Color = node.Color
 	}
-	if color == BLACk {
-		rb.DeleteFixup(fixupNode)
+
+	if removedColor == BLACk {
+		rb.deleteFixup(replacement, parent)
 	}
+	node.Left, node.Right, node.Parent = nil, nil, nil
 }
 
 func (rb *RBTree) RB_TRANSPLANT(pre, now *treeNode) {

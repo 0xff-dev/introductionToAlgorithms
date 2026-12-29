@@ -5,43 +5,32 @@ import (
 	"time"
 )
 
-func TestLfuList(t *testing.T) {
-	l := NewLFUList()
-	n1 := &lfuNode{
-		Fre:     1,
-		Val:     2,
-		AddTime: time.Now(),
-		Next:    nil,
+func TestLFUList(t *testing.T) {
+	list := NewLFUList()
+	list.size = 2
+	first := &lfuNode{Val: 1, Fre: 1, AddTime: time.Unix(0, 0)}
+	second := &lfuNode{Val: 2, Fre: 1, AddTime: time.Unix(1, 0)}
+	third := &lfuNode{Val: 3, Fre: 1, AddTime: time.Unix(2, 0)}
+	list.Add(second)
+	list.Add(first)
+	if list.header != first || list.tail != second || list.length != 2 {
+		t.Fatal("equal-frequency items are out of order")
 	}
-	n2 := &lfuNode{
-		Fre:     2,
-		Val:     3,
-		AddTime: time.Now(),
-		Next:    nil,
+	list.Add(third)
+	if list.Find(1) != nil || list.length != 2 {
+		t.Fatal("the oldest item at the lowest frequency should be evicted")
 	}
-	n3 := &lfuNode{
-		Fre:     18,
-		Val:     20,
-		AddTime: time.Now(),
-		Next:    nil,
+	if got := list.Get(2); got != second || list.tail != second || second.Fre != 2 {
+		t.Fatal("Get should keep the node identity and move it up in frequency")
 	}
-	n4 := &lfuNode{
-		Fre:     18,
-		Val:     1111,
-		AddTime: time.Now(),
-		Next:    nil,
+	list.Set(2, 4)
+	if list.Find(2) != nil || list.Find(4) != second || second.Fre != 3 {
+		t.Fatal("Set should update the existing node")
 	}
-	l.Add(n1)
-	l.Add(n2)
-	l.Add(n3)
-	l.Add(n4)
-	l.Dis()
-	l.Delete(n4)
-	l.Dis()
-	t.Log("delete node n2")
-	l.Delete(n2)
-	l.Dis()
-	t.Log("delete node n1")
-	l.Delete(n1)
-	l.Dis()
+	list.Delete(second)
+	list.Delete(third)
+	list.Delete(third)
+	if list.header != nil || list.tail != nil || list.length != 0 {
+		t.Fatal("deleting all elements should reset the list")
+	}
 }
