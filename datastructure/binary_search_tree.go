@@ -194,14 +194,13 @@ func insert(root *treeNode, val int) {
 		}
 	}
 	if father == nil {
-		root = &treeNode{Data: val}
 		return
 	}
-	node := &treeNode{Data: val}
+	node := &treeNode{Data: val, Parent: father}
 	if cmp > val {
-		father.Right = node
-	} else {
 		father.Left = node
+	} else {
+		father.Right = node
 	}
 }
 

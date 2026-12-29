@@ -1,19 +1,30 @@
-# introductionToAlgorithms
+# 算法与数据结构
 
-### 复习计划
+算法与数据结构代码库
 
-1. 完成基本的数据结构
+## 基础
 
-- [x] 链表
-- [x] 栈
-- [x] 队列
-- [x] 二叉树，二叉搜索树，红黑树, 平衡树) 红黑树, 前缀树
-- [x] 堆，图
+- [经典算法](algorithm/README.md) · 排序、字符串匹配、图算法、动态规划、回溯等。
+- [数据结构](datastructure/README.md) · 链表、栈、队列、树、Trie 和缓存等。
 
-2. 基本算法
-- [x] 排序算法(堆排序，快排，归并，冒泡)
-- [x] 朴素匹配，Rabin-Karp算法(节省m的计算时间), kmp字符串匹配算法
-- [x] 图算法(最小生成树，最短路径, 深度搜索，广度搜索)
-- [x] 动态规划(需要多尝试一些场景，遇见更多的转移方程)
-- [x] 并查集
-- [x] lru，lfu
+## 强化
+
+- **书**
+  - [Ant Book](challengeProgramming/README.md)
+  - [Spiral Book](challengeProgrammingDatastructure/README.md) 
+  - [剑指 Offer](offer/README.md)
+
+- **OJ**
+  - [LeetCode](leetcode/README.md)
+
+## 其他
+- [其他练习](practice/README.md)
+- [Go 实验](golang/README.md)
+
+## 运行测试
+
+```sh
+go test ./...
+go test ./algorithm/... ./datastructure/...
+go test ./leetcode/1-500
+```
