@@ -10,7 +10,7 @@ func createGrid(m int, n int) []string {
 		buf.WriteByte('#')
 	}
 	path := buf.String()
-	for i := range m - -1 {
+	for i := range m - 1 {
 		ret[i] = path
 	}
 	buf.Reset()

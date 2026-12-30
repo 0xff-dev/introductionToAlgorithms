@@ -3,7 +3,7 @@ package leetcode
 func numTilePossibilities(tiles string) int {
 	count := [26]int{}
 	for _, c := range tiles {
-		count[c-'a']++
+		count[c-'A']++
 	}
 	var dfs func() int
 	dfs = func() int {
@@ -16,8 +16,7 @@ func numTilePossibilities(tiles string) int {
 			r += dfs()
 			count[i]++
 		}
-		return 1
-
+		return r
 	}
-	return dfs()
+	return dfs() - 1
 }

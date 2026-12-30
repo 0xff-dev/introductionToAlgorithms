@@ -12,9 +12,8 @@ func maximumImportance(n int, roads [][]int) int64 {
 		in[r[1]]++
 	}
 	sort.Ints(in)
-	v := int64(1)
-	for _, i := range in {
-		ans += v * int64(i)
+	for rank, degree := range in {
+		ans += int64(rank+1) * int64(degree)
 	}
 	return ans
 }

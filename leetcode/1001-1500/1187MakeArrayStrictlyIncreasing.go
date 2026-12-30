@@ -13,7 +13,7 @@ func makeArrayIncreasing(arr1 []int, arr2 []int) int {
 	var dfs func(int, int) int
 	var bsearch func(int) int
 	bsearch = func(val int) int {
-		left, right := 0, len(arr1)
+		left, right := 0, len(arr2)
 		for left < right {
 			mid := (right-left)/2 + left
 			if arr2[mid] <= val {

@@ -1,20 +1,16 @@
 package leetcode
 
-func isBadVersion(n int) bool {
-	return false
-}
-
-func firstBadVersion(n int) int {
-	l, r := 1, n+1
-	ans := 1
-	for l < r {
-		mid := l + (r-l)/2
+// firstBadVersion takes the judge's version predicate as an argument so it can
+// also be run locally.
+func firstBadVersion(n int, isBadVersion func(int) bool) int {
+	left, right := 1, n
+	for left < right {
+		mid := left + (right-left)/2
 		if isBadVersion(mid) {
-			r = mid
-			ans = mid
-			continue
+			right = mid
+		} else {
+			left = mid + 1
 		}
-		l = mid + 1
 	}
-	return ans
+	return left
 }

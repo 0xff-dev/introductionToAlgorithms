@@ -20,7 +20,7 @@ func stoneGameIII(stoneValue []int) string {
 		}
 		for j, s := 0, 0; j < 3 && i+j < l; j++ {
 			s += stoneValue[i+j]
-			if r := s + dpf(i+j+1); r > cache[i] {
+			if r := s - dpf(i+j+1); r > cache[i] {
 				cache[i] = r
 			}
 		}

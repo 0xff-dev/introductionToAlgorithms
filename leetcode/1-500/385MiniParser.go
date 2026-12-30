@@ -4,24 +4,6 @@ import (
 	"strconv"
 )
 
-type NestedInteger385 struct {
-}
-
-func (n NestedInteger385) IsInteger() bool {
-	return true
-}
-func (n NestedInteger385) GetInteger() int {
-	return 0
-}
-
-func (n *NestedInteger385) SetInteger(value int) {}
-
-func (n *NestedInteger385) Add(elem NestedInteger385) {}
-
-func (n NestedInteger385) GetList() []*NestedInteger {
-	return nil
-}
-
 func deserialize(s string) *NestedInteger {
 	if len(s) == 0 {
 		return nil

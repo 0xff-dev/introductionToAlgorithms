@@ -7,10 +7,10 @@ func minimumDifference1984(nums []int, k int) int {
 		return 0
 	}
 
-	ret, end := 100001, len(nums)-1
 	sort.Ints(nums)
+	ret := nums[k-1] - nums[0]
 
-	for i := 0; i <= end; i++ {
+	for i := 1; i+k <= len(nums); i++ {
 		ret = min(ret, nums[i+k-1]-nums[i])
 	}
 	return ret

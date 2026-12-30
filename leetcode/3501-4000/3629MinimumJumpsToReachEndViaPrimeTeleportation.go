@@ -1,8 +1,13 @@
 package leetcode
 
+import "sync"
+
 const MX3629 = 1000001
 
-var factors [MX3629][]int
+var (
+	factors         [MX3629][]int
+	initFactors3629 sync.Once
+)
 
 func init3629() {
 	for i := 2; i < MX3629; i++ {
@@ -15,10 +20,11 @@ func init3629() {
 }
 
 func minJumps3629(nums []int) int {
+	initFactors3629.Do(init3629)
 	n := len(nums)
 	edges := make(map[int][]int)
 	for i, a := range nums {
-		if len(factors[a]) == 1 {
+		if a > 1 && factors[a][0] == a {
 			edges[a] = append(edges[a], i)
 		}
 	}

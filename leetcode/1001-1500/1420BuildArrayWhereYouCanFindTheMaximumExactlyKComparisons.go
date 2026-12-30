@@ -29,6 +29,7 @@ func numOfArrays(n int, m int, k int) int {
 						ans = (ans + dp[i+1][kk][o-1]) % mod1420
 					}
 				}
+				dp[i][j][o] = ans
 			}
 		}
 	}

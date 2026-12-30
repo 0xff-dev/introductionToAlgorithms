@@ -1,24 +1,32 @@
 package leetcode
 
-type NestedInteger struct{}
-
-func (this NestedInteger) IsInteger() bool {
-	return true
+// NestedInteger is the local representation shared with the Mini Parser problem.
+// Its zero value is an empty list.
+type NestedInteger struct {
+	value    int
+	integer  bool
+	children []*NestedInteger
 }
 
-func (this NestedInteger) GetInteger() int {
-	return 0
+func (item NestedInteger) IsInteger() bool {
+	return item.integer
 }
 
-func (this NestedInteger) SetInteger(value int) {
-
-}
-func (this NestedInteger) Add(ele NestedInteger) {
-
+func (item NestedInteger) GetInteger() int {
+	return item.value
 }
 
-func (this NestedInteger) GetList() []*NestedInteger {
-	return nil
+func (item *NestedInteger) SetInteger(value int) {
+	*item = NestedInteger{value: value, integer: true}
+}
+
+func (item *NestedInteger) Add(element NestedInteger) {
+	item.integer = false
+	item.children = append(item.children, &element)
+}
+
+func (item NestedInteger) GetList() []*NestedInteger {
+	return item.children
 }
 
 type NestedIterator struct {

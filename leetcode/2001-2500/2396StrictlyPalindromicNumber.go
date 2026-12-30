@@ -11,7 +11,7 @@ func helper2396(n, base int) bool {
 		n /= base
 	}
 	store = append(store, n)
-	for s, e := 0, len(store); s < e; s, e = s+1, e-1 {
+	for s, e := 0, len(store)-1; s < e; s, e = s+1, e-1 {
 		if store[s] != store[e] {
 			return false
 		}
