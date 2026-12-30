@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          go-version-file-latest-patch: true
+
+      - name: Run tests
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null ||
+             ! git diff --quiet --no-renames "$BASE_SHA" HEAD -- go.mod go.sum Makefile .github/workflows/; then
+            make test
+            exit
+          fi
+
+          for directory in algorithm datastructure exercises leetcode; do
+            if ! git diff --quiet --no-renames "$BASE_SHA" HEAD -- "$directory/"; then
+              make "test-$directory"
+            fi
+          done
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          go-version-file-latest-patch: true
+
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.16.0

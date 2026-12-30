@@ -1,19 +1,31 @@
-# introductionToAlgorithms
+# DSA
 
-### 复习计划
+[![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![CI](https://img.shields.io/github/actions/workflow/status/0xff-dev/dsa/ci.yml?logo=github&logoColor=white&label=)](https://github.com/0xff-dev/dsa/actions/workflows/ci.yml)
 
-1. 完成基本的数据结构
+算法与数据结构练习，持续更新。
 
-- [x] 链表
-- [x] 栈
-- [x] 队列
-- [x] 二叉树，二叉搜索树，红黑树, 平衡树) 红黑树, 前缀树
-- [x] 堆，图
+## 基础
 
-2. 基本算法
-- [x] 排序算法(堆排序，快排，归并，冒泡)
-- [x] 朴素匹配，Rabin-Karp算法(节省m的计算时间), kmp字符串匹配算法
-- [x] 图算法(最小生成树，最短路径, 深度搜索，广度搜索)
-- [x] 动态规划(需要多尝试一些场景，遇见更多的转移方程)
-- [x] 并查集
-- [x] lru，lfu
+- [经典算法](algorithm/README.md)
+- [数据结构](datastructure/README.md)
+
+## 练习
+
+- [书籍习题](exercises/README.md)
+- [LeetCode](leetcode/README.md)
+
+## 测试
+
+在仓库根目录运行。
+
+```sh
+make test
+make test-algorithm
+make test-datastructure
+make test-exercises
+make test-leetcode
+make test-leetcode RANGE=1-500
+```
+
+也可以直接运行 `go test ./...`。

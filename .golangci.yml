@@ -1,0 +1,27 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - govet
+    - ineffassign
+    - errcheck
+    - unused
+  exclusions:
+    rules:
+      - path-except: ^(algorithm|datastructure)/
+        linters:
+          - unused
+
+formatters:
+  enable:
+    - gci
+  settings:
+    gci:
+      custom-order: true
+      sections:
+        - standard
+        - default
+        - prefix(github.com/0xff-dev/dsa)
+        - blank
+        - dot

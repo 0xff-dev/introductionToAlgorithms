@@ -1,10 +1,10 @@
 package datastructure
 
-func (self *listNode) GetData() interface{} {
+func (self *listNode) Value() interface{} {
 	return self.data
 }
 
-func New() *List {
+func NewList() *List {
 	return &List{
 		Size: 0,
 		Head: nil,
@@ -40,7 +40,7 @@ func (self *List) sort(start, end *listNode) {
 	}
 	compareNode := start
 	pre, walker := start, start.next
-	for walker != nil {
+	for walker != end {
 		if walker.data.Less(compareNode.data) {
 			pre = pre.next
 			walker.data.Swap(pre.data)
@@ -58,17 +58,27 @@ func (self *List) Print() {
 	}
 }
 
-func (self *List) SetCircle(index int) {
-	step, walker, aimNode := 0, self.Head, self.Head
-	for ; walker.next != nil; walker, step = walker.next, step+1 {
+// index 从 0 开始。
+func (self *List) LinkTailTo(index int) {
+	if index < 0 || self.Head == nil {
+		return
+	}
+	if hasCycle, _ := self.HasCycle(); hasCycle {
+		return
+	}
+	var tail, aimNode *listNode
+	for step, walker := 0, self.Head; walker != nil; step, walker = step+1, walker.next {
 		if step == index {
 			aimNode = walker
 		}
+		tail = walker
 	}
-	walker.next = aimNode
+	if aimNode != nil {
+		tail.next = aimNode
+	}
 }
 
-func (self *List) HasCircle() (bool, *listNode) {
+func (self *List) HasCycle() (bool, *listNode) {
 	if self.Head == nil {
 		return false, nil
 	}
@@ -85,8 +95,8 @@ func (self *List) HasCircle() (bool, *listNode) {
 	return hasCycle, walker
 }
 
-func (self *List) CircleNode() *listNode {
-	hasCycle, node := self.HasCircle()
+func (self *List) CycleEntry() *listNode {
+	hasCycle, node := self.HasCycle()
 	if hasCycle {
 		walker := self.Head
 		for walker != node {

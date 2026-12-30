@@ -1,19 +1,31 @@
 package sort
 
 import (
-	"sort"
+	"slices"
 	"testing"
 )
 
 func TestMergeSort(t *testing.T) {
-	for _, testCase := range [][]int{
-		{6, 3, 7, 9, 1, 0, 23},
+	for _, input := range [][]int{
+		nil,
+		{4},
 		{1, 2, 3, 4, 5},
-		{1000, 1324, 878, 111, 2, 8734, 113247389},
+		{6, 3, 7, 9, 1, 0, 23},
+		{5, 5, -1, 0, 5, -1},
 	} {
-		MergeSort(testCase, 0, len(testCase)-1)
-		if !sort.IntsAreSorted(testCase) {
-			t.Fatalf("%v are not sorted", testCase)
+		got, want := slices.Clone(input), slices.Clone(input)
+		MergeSort(got)
+		slices.Sort(want)
+		if !slices.Equal(got, want) {
+			t.Errorf("MergeSort(%v) = %v, want %v", input, got, want)
 		}
+	}
+}
+
+func TestMergeSortSubslice(t *testing.T) {
+	nums := []int{10, 3, 2, 1, 20}
+	MergeSort(nums[1:4])
+	if want := []int{10, 1, 2, 3, 20}; !slices.Equal(nums, want) {
+		t.Errorf("sorting a subslice produced %v, want %v", nums, want)
 	}
 }

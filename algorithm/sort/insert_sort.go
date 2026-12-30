@@ -1,6 +1,6 @@
 package sort
 
-func InsertSort(nums []int) {
+func InsertionSort(nums []int) {
 	for index := 1; index < len(nums); index++ {
 		lowIndex, num := index-1, nums[index]
 		for lowIndex >= 0 && nums[lowIndex] >= nums[index] {

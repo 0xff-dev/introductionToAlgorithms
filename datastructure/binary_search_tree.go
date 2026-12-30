@@ -1,8 +1,6 @@
 // 二叉搜索树
 package datastructure
 
-import "fmt"
-
 func (tNode *treeNode) Search(key int) *treeNode {
 	if tNode == nil {
 		return nil
@@ -35,144 +33,86 @@ func (tNode *treeNode) LCA(node1, node2 *treeNode) *treeNode {
 	return left
 }
 
-// find predecessor, successor, if tree has parent node
-func (tNode *treeNode) FindParentWithParent(val int, predecessor bool) *treeNode {
-	if predecessor {
-		parent := tNode.Parent
-		for parent != nil && parent.Right != tNode {
-			tNode = parent
-			parent = tNode.Parent
+func (root *treeNode) findNodeAndAncestor(key int, predecessor bool) (node, parent, ancestor *treeNode) {
+	for node = root; node != nil; {
+		value := node.Value()
+		if key == value {
+			return node, parent, ancestor
 		}
-		return parent
+		parent = node
+		if key < value {
+			if !predecessor {
+				ancestor = node
+			}
+			node = node.Left
+		} else {
+			if predecessor {
+				ancestor = node
+			}
+			node = node.Right
+		}
 	}
-	parent := tNode.Parent
-	for parent != nil && parent.Left != tNode {
-		tNode = parent
-		parent = tNode.Parent
-	}
-	return parent
+	return nil, parent, ancestor
 }
 
-// tree noe does't has parent node
-func (tNode *treeNode) FindParent(val int, predecessor bool) (selfNode, rootIndex, firstParent *treeNode) {
-	root := tNode
-	if predecessor {
-		for root != nil {
-			intVal, _ := root.Data.(int)
-			if intVal == val {
-				selfNode = root
-				return
-			}
-			rootIndex = root
-			if intVal > val {
-				root = root.Left
-			} else {
-				firstParent = root // 就是满足第三个条件的那个情况 但节点是父亲节点的左子树的时候，需要找到父亲的第一个右转折点
-				root = root.Right
-			}
-		}
-	} else {
-		for root != nil {
-			intVal, _ := root.Data.(int)
-			if intVal == val {
-				selfNode = root
-				return
-			}
-			rootIndex = root
-			if intVal < val {
-				root = root.Right
-			} else {
-				firstParent = root
-				root = root.Left
-			}
-		}
+func leftmostNode(node *treeNode) (parent, leftmost *treeNode) {
+	for node.Left != nil {
+		parent, node = node, node.Left
 	}
-	return
-}
-func GetNode(tNode *treeNode, left bool) (*treeNode, *treeNode) {
-	var father *treeNode
-	if left {
-		for tNode.Right != nil {
-			father = tNode
-			tNode = tNode.Right
-		}
-	} else {
-		for tNode.Left != nil {
-			father = tNode
-			tNode = tNode.Left
-		}
-	}
-	return father, tNode
+	return parent, node
 }
 
-//若一个节点有左子树，那么该节点的前驱节点是其左子树中val值最大的节点（也就是左子树中所谓的rightMostNode）
-//若一个节点没有左子树，那么判断该节点和其父节点的关系
-//2.1 若该节点是其父节点的右边孩子，那么该节点的前驱结点即为其父节点。
-//2.2 若该节点是其父节点的左边孩子，那么需要沿着其父亲节点一直向树的顶端寻找，直到找到一个节点P，P节点是其父节点Q的右边孩子（可参考例子2的前驱结点是1），那么Q就是该节点的后继节点
-func (tNode *treeNode) Predecessor(val int) *treeNode {
-	selfNode, rootIndex, firstParent := tNode.FindParent(val, true)
-	if selfNode == nil {
-		return nil // can not find a node by val
+func rightmostNode(node *treeNode) *treeNode {
+	for node.Right != nil {
+		node = node.Right
 	}
-	if selfNode.Left != nil {
-		_, node := GetNode(selfNode.Left, true)
-		return node
-	}
-	if rootIndex == nil || firstParent == nil {
+	return node
+}
+
+func (root *treeNode) Predecessor(key int) *treeNode {
+	node, _, ancestor := root.findNodeAndAncestor(key, true)
+	if node == nil {
 		return nil
 	}
-	if rootIndex.Right == selfNode {
-		return rootIndex
+	if node.Left != nil {
+		return rightmostNode(node.Left)
 	}
-	return firstParent
+	return ancestor
 }
 
-// 如果目标节点的右子树不为空，可以遍历右子树的最大左子树即可
-// 如果右子树为空
-// 是父节点的左子树，那么后继就是父节点
-// 是父节点的右子树，就是A.left=father 的A
-func (tNode *treeNode) Successor(val int) *treeNode {
-	selfNode, rootIndex, firstParent := tNode.FindParent(val, false)
-	if selfNode == nil {
-		return nil // not found node by val
-	}
-	if selfNode.Right != nil {
-		_, node := GetNode(selfNode.Right, false)
-		return node
-	}
-	if rootIndex == nil || firstParent == nil {
+func (root *treeNode) Successor(key int) *treeNode {
+	node, _, ancestor := root.findNodeAndAncestor(key, false)
+	if node == nil {
 		return nil
 	}
-	if rootIndex.Left == selfNode {
-		return rootIndex
+	if node.Right != nil {
+		_, successor := leftmostNode(node.Right)
+		return successor
 	}
-	return firstParent
+	return ancestor
 }
 
-func (tNode *treeNode) BinarySearchTree2DoublyList() {
-	var head *treeNode
-	aux(tNode, &head)
-	for walker := &head; *walker != nil; *walker = (*walker).Left {
-		fmt.Println("now item: ", (*walker).Data)
+// 改写原树，Left 是前驱，Right 是后继。
+func (root *treeNode) ToDoublyLinkedList() *treeNode {
+	var head, tail *treeNode
+	var walk func(*treeNode)
+	walk = func(node *treeNode) {
+		if node == nil {
+			return
+		}
+		walk(node.Left)
+		node.Left = tail
+		node.Parent = nil
+		if tail == nil {
+			head = node
+		} else {
+			tail.Right = node
+		}
+		tail = node
+		walk(node.Right)
 	}
-}
-
-func aux(root *treeNode, last **treeNode) {
-	if root == nil {
-		return
-	}
-	cur := root
-	if cur.Left != nil {
-		aux(cur.Left, last)
-	}
-	cur.Left = *last
-	if *last != nil {
-		(*last).Right = cur
-	}
-	*last = cur
-	if cur.Right != nil {
-		aux(cur.Right, last)
-	}
+	walk(root)
+	return head
 }
 
 // 先不管平衡的问题
@@ -194,14 +134,13 @@ func insert(root *treeNode, val int) {
 		}
 	}
 	if father == nil {
-		root = &treeNode{Data: val}
 		return
 	}
-	node := &treeNode{Data: val}
+	node := &treeNode{Data: val, Parent: father}
 	if cmp > val {
-		father.Right = node
-	} else {
 		father.Left = node
+	} else {
+		father.Right = node
 	}
 }
 
@@ -211,49 +150,40 @@ func insert(root *treeNode, val int) {
 // 3. 有连个孩子，那么需要找目标节点的后继，
 // 目前首先有点啰嗦，周末精简
 func DeleteNode(root **treeNode, val int) {
-	selfNode, father, _ := (*root).FindParent(val, false)
-	if selfNode == nil {
+	if root == nil {
 		return
 	}
-	if selfNode.Left == nil {
-		if father == nil {
-			*root = (*root).Right
-			fmt.Println("root", root)
-			return
-		}
-		if selfNode == father.Right {
-			father.Right = selfNode.Right
-		} else {
-			father.Left = selfNode.Right
-		}
-		return
-	}
-	if selfNode.Right == nil {
-		if father == nil {
-			*root = (*root).Left
-			return
-		}
-		if selfNode == father.Right {
-			father.Right = selfNode.Left
-		} else {
-			father.Left = selfNode.Left
-		}
+	node, parent, _ := (*root).findNodeAndAncestor(val, false)
+	if node == nil {
 		return
 	}
 
-	successorFather, successorNode := GetNode(selfNode.Right, false)
-	if successorNode != selfNode.Right {
-		successorFather.Left = successorNode.Right
-		successorNode.Right = selfNode.Right
-	}
-	successorNode.Left = selfNode.Left
-	if father != nil {
-		if father.Left == selfNode {
-			father.Left = successorNode
-		} else {
-			father.Right = successorNode
+	replacement := node.Right
+	if node.Right == nil {
+		replacement = node.Left
+	} else if node.Left != nil {
+		successorParent, successor := leftmostNode(node.Right)
+		if successorParent != nil {
+			successorParent.Left = successor.Right
+			if successor.Right != nil {
+				successor.Right.Parent = successorParent
+			}
+			successor.Right = node.Right
+			successor.Right.Parent = successor
 		}
+		successor.Left = node.Left
+		successor.Left.Parent = successor
+		replacement = successor
+	}
+
+	if parent == nil {
+		*root = replacement
+	} else if parent.Left == node {
+		parent.Left = replacement
 	} else {
-		*root = successorNode
+		parent.Right = replacement
+	}
+	if replacement != nil {
+		replacement.Parent = parent
 	}
 }
