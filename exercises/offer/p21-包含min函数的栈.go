@@ -43,7 +43,9 @@ func (ms *MinStack) Push(val int) {
 }
 
 func (ms *MinStack) Pop() (int, error) {
-	ms.MinNumStack.Pop()
+	if _, err := ms.MinNumStack.Pop(); err != nil {
+		return -1, err
+	}
 	return ms.DataStack.Pop()
 }
 

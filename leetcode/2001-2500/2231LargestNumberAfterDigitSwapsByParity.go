@@ -40,6 +40,6 @@ func largestInteger(num int) int {
 		}
 	}
 	var n int
-	fmt.Sscanf(string(ans), "%d", &n)
+	_, _ = fmt.Sscanf(string(ans), "%d", &n)
 	return n
 }

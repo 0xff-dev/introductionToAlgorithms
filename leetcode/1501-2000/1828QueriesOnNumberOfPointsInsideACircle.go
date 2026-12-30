@@ -14,4 +14,3 @@ func countPoints(points [][]int, queries [][]int) []int {
 	}
 	return ans
 }
-

@@ -26,4 +26,3 @@ func diStringMatch(s string) []int {
 	}
 	return res
 }
-

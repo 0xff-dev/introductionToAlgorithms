@@ -15,7 +15,7 @@ func maxDotProduct(nums1 []int, nums2 []int) int {
 	}
 	// -1, -1
 	// 1, 1
-    //book是否确定返回的0是否是因为到了边界导致的, 上面的测试用例就是例子，应该返回-1，但是遇到了边界导致返回0，结果不对
+	//book是否确定返回的0是否是因为到了边界导致的, 上面的测试用例就是例子，应该返回-1，但是遇到了边界导致返回0，结果不对
 	var dfs func(int, int) (int, bool)
 	dfs = func(i, j int) (int, bool) {
 		if i == l1 || j == l2 {

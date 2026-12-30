@@ -27,4 +27,3 @@ func smallestNumber(pattern string) string {
 	}
 	return string(res)
 }
-

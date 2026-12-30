@@ -1,8 +1,8 @@
 package leetcode
 
 // words = ["abcw","baz","foo","bar","xtfn","abcdef"]
-//Output: 16
-//Explanation: The two words can be "abcw", "xtfn".
+// Output: 16
+// Explanation: The two words can be "abcw", "xtfn".
 func maxProduct318(words []string) int {
 	ans := 0
 	for idx := 0; idx < len(words)-1; idx++ {

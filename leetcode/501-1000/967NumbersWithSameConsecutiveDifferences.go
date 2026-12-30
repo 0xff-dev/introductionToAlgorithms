@@ -18,7 +18,7 @@ func helper967(deep, now, k, n int, bs []byte) []int {
 	bs[deep] = uint8(now) + '0'
 	if deep == n-1 {
 		var num int
-		fmt.Sscanf(string(bs), "%d", &num)
+		_, _ = fmt.Sscanf(string(bs), "%d", &num)
 		return []int{num}
 	}
 	if r := now + k; r >= 0 && r <= 9 {

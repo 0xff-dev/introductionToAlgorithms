@@ -6,7 +6,6 @@ import (
 	"testing"
 )
 
-
 func TestSubsets(t *testing.T) {
 	nums := []int{1, 2, 3}
 	expect := [][]int{
@@ -21,7 +20,7 @@ func TestSubsets(t *testing.T) {
 	}
 
 	r := subsets(nums)
-	sort.Slice(r, func(i, j int)bool {
+	sort.Slice(r, func(i, j int) bool {
 		return len(r[i]) < len(r[j])
 	})
 	for idx := 0; idx < len(r); idx++ {

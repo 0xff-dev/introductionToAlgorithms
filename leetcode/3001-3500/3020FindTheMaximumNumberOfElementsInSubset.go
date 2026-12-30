@@ -10,18 +10,14 @@ func maximumLength3020(nums []int) int {
 		cnt[nums[i]]++
 	}
 
-	var (
-		ret int = 1
-		tmp int = 0
-		ele int = 0
-	)
+	ret := 1
 	skip := make(map[int]struct{})
 	for i := range single {
 		if _, ok := skip[single[i]]; ok {
 			continue
 		}
 
-		ele, tmp = single[i], 0
+		ele, tmp := single[i], 0
 		if ele == 1 {
 			if cnt[1]&1 == 0 {
 				cnt[1]--

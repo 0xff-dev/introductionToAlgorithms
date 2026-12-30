@@ -33,4 +33,3 @@ func waysToMakeFair(nums []int) int {
 	}
 	return ans
 }
-

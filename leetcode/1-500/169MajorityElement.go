@@ -1,6 +1,5 @@
 package leetcode
 
-//
 func majorityElement(nums []int) int {
 	times := 1
 	target := nums[0]

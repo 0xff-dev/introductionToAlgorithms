@@ -3,26 +3,26 @@ package leetcode
 import "fmt"
 
 /*
-func countOf1(n int) int {
-	cnt := 0
-	for n > 0 {
-		cnt++
-		n = n & (n-1)
-	}
-	return cnt
-}
-
-func g() {
-	r := make(map[int][]string)
-	for n := 1; n < 60 ; n++ {
-		c := countOf1(n)
-		if _, ok := r[c]; !ok {
-			r[c] = make([]string, 0)
+	func countOf1(n int) int {
+		cnt := 0
+		for n > 0 {
+			cnt++
+			n = n & (n-1)
 		}
-		r[c] = append(r[c], fmt.Sprintf("%d", n))
+		return cnt
 	}
-	fmt.Printf("%+v", r)
-}
+
+	func g() {
+		r := make(map[int][]string)
+		for n := 1; n < 60 ; n++ {
+			c := countOf1(n)
+			if _, ok := r[c]; !ok {
+				r[c] = make([]string, 0)
+			}
+			r[c] = append(r[c], fmt.Sprintf("%d", n))
+		}
+		fmt.Printf("%+v", r)
+	}
 */
 var (
 	hour = [4][]string{

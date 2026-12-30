@@ -1,12 +1,12 @@
 package dp
 
 import (
-    "testing"
+	"testing"
 )
 
 func TestMinCoinChange(t *testing.T) {
-    target := 27
-    if r := minCoins(target); r != 5 {
-        t.Fatalf("expect 5 get %d", r)
-    }
+	target := 27
+	if r := minCoins(target); r != 5 {
+		t.Fatalf("expect 5 get %d", r)
+	}
 }

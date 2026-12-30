@@ -17,7 +17,6 @@ func isNumOk(n int) bool {
 			return false
 		}
 		ans = ans || x != v
-		ok = ok || x != v
 		n /= 10
 	}
 	return ans

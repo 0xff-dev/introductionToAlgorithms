@@ -22,4 +22,3 @@ func maxAbsoluteSum(nums []int) int {
 	}
 	return ans
 }
-

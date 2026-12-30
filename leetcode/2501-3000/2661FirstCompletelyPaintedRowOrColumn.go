@@ -19,4 +19,3 @@ func firstCompleteIndex(arr []int, mat [][]int) int {
 	}
 	return len(arr) - 1
 }
-

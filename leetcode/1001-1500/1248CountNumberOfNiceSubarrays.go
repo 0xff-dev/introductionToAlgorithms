@@ -31,7 +31,7 @@ func numberOfSubarrays(nums []int, k int) int {
 
 	start := 0
 	for ; start <= len(indies)-k; start++ {
-		ans += indies[start].left * (indies[start+k-1].right+1)
+		ans += indies[start].left * (indies[start+k-1].right + 1)
 	}
 	return ans
 }

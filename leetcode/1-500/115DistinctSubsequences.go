@@ -41,7 +41,6 @@ func numDistinct1(s, t string) int {
 		diag = dp[0]
 		for j := 1; j <= lt; j++ {
 			tmp, diag = diag, dp[j]
-			diag = dp[j]
 			if s[i] == t[j-1] {
 				dp[j] += tmp
 			}

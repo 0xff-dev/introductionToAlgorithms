@@ -34,7 +34,6 @@ func maxLength(nums []int) int {
 		}
 
 		for left <= right && prod > curLCM*curGCD {
-			prod /= int64(nums[left])
 			left++
 			if left <= right {
 				curGCD = int64(nums[left])

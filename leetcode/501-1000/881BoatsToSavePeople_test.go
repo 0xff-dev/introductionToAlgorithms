@@ -15,4 +15,3 @@ func TestNumRescueBoats(t *testing.T) {
 		t.Fatalf("expect 3 get %d", r)
 	}
 }
-

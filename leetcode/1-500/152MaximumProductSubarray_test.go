@@ -38,7 +38,6 @@ func TestMaxProduct(t *testing.T) {
 		t.Fatalf("expect 24 get %d", r)
 	}
 
-
 	input = []int{0, 0, 1, 2}
 	if r := maxProduct(input); r != 2 {
 		t.Fatalf("expect 2 get %d", r)

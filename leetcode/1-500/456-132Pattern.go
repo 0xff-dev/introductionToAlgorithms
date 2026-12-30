@@ -50,7 +50,6 @@ func find132pattern(nums []int) bool {
 			return l
 		}
 	*/
-	k := ll
 	for j := ll - 1; j >= 0; j-- {
 		if minArr[j] >= nums[j] {
 			continue
@@ -70,7 +69,7 @@ func find132pattern(nums []int) bool {
 			}
 			return false
 		})
-		k = index - 0
+		k := index
 		if k < ll && nums[k] < nums[j] {
 			return true
 		}

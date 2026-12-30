@@ -16,17 +16,15 @@ func longestDiverseString(a int, b int, c int) string {
 	}
 
 	buf := bytes.NewBufferString("")
-	first, second := byte(' '), byte(' ')
 	fillChar, count := maxChar(a, b, c)
 	if count == 0 {
 		return ""
 	}
 
 	buf.WriteByte(fillChar)
-	first, second = second, fillChar
 	count--
 
-	second = fillChar
+	first, second := byte(' '), fillChar
 	if count >= 1 {
 		first, second = second, fillChar
 		buf.WriteByte(fillChar)

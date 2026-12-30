@@ -18,5 +18,7 @@ func TestMaxRepeating(t *testing.T) {
 		t.Fatalf("expect 0 get %d", r)
 	}
 	seq, word = "aaabaaaabaaabaaaabaaaabaaaabaaaaba", "aaaba"
-
+	if r := maxRepeating(seq, word); r != 5 {
+		t.Fatalf("expect 5 get %d", r)
+	}
 }

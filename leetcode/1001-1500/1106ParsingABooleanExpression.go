@@ -29,7 +29,6 @@ func parseBoolExpr(expression string) bool {
 			if top.op == '!' {
 				if t {
 					t, f = false, true
-					f = true
 				} else {
 					t, f = true, false
 				}

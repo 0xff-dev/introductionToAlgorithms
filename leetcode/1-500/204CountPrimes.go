@@ -2,29 +2,28 @@ package leetcode
 
 import "fmt"
 
-//func gen() chan int {
-//	ch := make(chan int)
-//	go func() {
-//		for i := 2; ; i++ {
-//			ch <- i
-//		}
-//	}()
-//	return ch
-//}
-//
-//
-//func filter(in chan int, key int) chan int {
-//	r := make(chan int)
-//	go func() {
-//		for i := range in {
-//			if i % key != 0 {
-//				r <-i
+//	func gen() chan int {
+//		ch := make(chan int)
+//		go func() {
+//			for i := 2; ; i++ {
+//				ch <- i
 //			}
-//		}
-//		close(r)
-//	}()
-//	return r
-//}
+//		}()
+//		return ch
+//	}
+//
+//	func filter(in chan int, key int) chan int {
+//		r := make(chan int)
+//		go func() {
+//			for i := range in {
+//				if i % key != 0 {
+//					r <-i
+//				}
+//			}
+//			close(r)
+//		}()
+//		return r
+//	}
 func countPrimes(n int) int {
 	if n <= 2 {
 		return 0

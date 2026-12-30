@@ -1,6 +1,6 @@
 package sort
 
-func HeapSort(nums []int)  {
+func HeapSort(nums []int) {
 	build(nums)
 	length := len(nums)
 	for length != 0 {
@@ -11,12 +11,12 @@ func HeapSort(nums []int)  {
 }
 
 func build(nums []int) {
-	for index := len(nums)/2; index >= 0; index-- {
+	for index := len(nums) / 2; index >= 0; index-- {
 		maintain(nums, len(nums), index)
 	}
 }
 
-func maintain(nums []int, heapSize, index int){
+func maintain(nums []int, heapSize, index int) {
 	left, right := index*2, index*2+1
 	maintainIndex := index
 	if left < heapSize && nums[left] > nums[maintainIndex] {
@@ -30,4 +30,3 @@ func maintain(nums []int, heapSize, index int){
 		maintain(nums, heapSize, maintainIndex)
 	}
 }
-

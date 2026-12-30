@@ -10,22 +10,20 @@ import "strings"
 //	return wordBreakAux(s, wordMap)
 //}
 
-//func wordBreakAux(s string, wordMap map[string]struct{}) bool {
-//	if _, ok := wordMap[s]; ok {
-//		return true
-//	}
+//	func wordBreakAux(s string, wordMap map[string]struct{}) bool {
+//		if _, ok := wordMap[s]; ok {
+//			return true
+//		}
 //
-//	for k := range wordMap {
-//		if strings.HasPrefix(s, k) {
-//			if wordBreakAux(s[len(k):], wordMap) {
-//				return true
+//		for k := range wordMap {
+//			if strings.HasPrefix(s, k) {
+//				if wordBreakAux(s[len(k):], wordMap) {
+//					return true
+//				}
 //			}
 //		}
+//		return false
 //	}
-//	return false
-//}
-//
-//
 func wordBreak(s string, wordDict []string) bool {
 	checkMap := make(map[int]bool)
 	return wordBreakAux(s, 0, wordDict, checkMap)

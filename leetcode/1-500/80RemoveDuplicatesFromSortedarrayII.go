@@ -46,5 +46,5 @@ func removeDuplicates1(nums []int) int {
 		idx, repeat = idx+1, 1
 		nums[idx] = nums[walker]
 	}
-	return idx+1
+	return idx + 1
 }

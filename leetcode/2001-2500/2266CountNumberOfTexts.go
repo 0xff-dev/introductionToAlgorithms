@@ -45,7 +45,6 @@ func countTexts(pressedKeys string) int {
 
 	ret, cnt := 1, 1
 	cache := make(map[[2]int]int)
-	which := 3
 	fn := []fn2266{for4, for3}
 
 	for i := 1; i < len(bs); i++ {
@@ -54,7 +53,7 @@ func countTexts(pressedKeys string) int {
 			continue
 		}
 
-		which = 3
+		which := 3
 		if prev == '7' || prev == '9' {
 			which = 4
 		}
@@ -70,7 +69,7 @@ func countTexts(pressedKeys string) int {
 		cnt = 1
 		prev = bs[i]
 	}
-	which = 3
+	which := 3
 	if prev == '7' || prev == '9' {
 		which = 4
 	}

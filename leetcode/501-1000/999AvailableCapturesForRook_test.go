@@ -30,6 +30,4 @@ func TestNumRookCaptures(t *testing.T) {
 	if r := numRookCaptures(board); r != 0 {
 		t.Fatalf("expect 0 get %d", r)
 	}
-
-	board = [][]byte{}
 }

@@ -9,12 +9,10 @@ func TestMaxVowels(t *testing.T) {
 		t.Fatalf("expect 7 get %d", r)
 	}
 	s = "abciiidef"
-	exp = 3
 	if r := maxVowels(s, 3); r != 3 {
 		t.Fatalf("expect 3 get %d", r)
 	}
 	s = "aeiou"
-	exp = 2
 	if r := maxVowels(s, 2); r != 2 {
 		t.Fatalf("expect 2 get %d", r)
 	}

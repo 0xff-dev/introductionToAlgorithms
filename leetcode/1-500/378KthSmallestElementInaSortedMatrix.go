@@ -1,10 +1,10 @@
 package leetcode
 
 /*
-	典型 3 -> 3
-	1 3 5
-	2 4 6
-	7 8 9
+典型 3 -> 3
+1 3 5
+2 4 6
+7 8 9
 */
 func kthSmallest(matrix [][]int, k int) int {
 	length := len(matrix)

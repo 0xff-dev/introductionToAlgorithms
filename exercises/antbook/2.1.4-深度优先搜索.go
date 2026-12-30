@@ -1,11 +1,11 @@
 /*
-	一组数据，从中选取若干，让他们的和为k, 深度搜索
+一组数据，从中选取若干，让他们的和为k, 深度搜索
 */
 package antbook
 
 import "fmt"
 
-//1 深度搜索
+// 1 深度搜索
 func FindSomeK(k int, nums []int) {
 	dfs(0, k, 0, nums)
 }

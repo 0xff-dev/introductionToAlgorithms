@@ -18,7 +18,6 @@ func checkValidCuts(n int, rectangles [][]int) bool {
 		if s >= end {
 			cnt++
 			start, end = s, e
-			end = e
 			continue
 		}
 		start = min(start, s)

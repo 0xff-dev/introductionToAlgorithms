@@ -80,4 +80,3 @@ func findBobPath(sourceNode int, time int, bobPath map[int]int, visited []bool, 
 	delete(bobPath, sourceNode)
 	return false
 }
-

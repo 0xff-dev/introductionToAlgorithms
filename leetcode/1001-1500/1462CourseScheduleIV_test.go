@@ -23,4 +23,7 @@ func TestCheckIfPrerequisite(t *testing.T) {
 	prerequisties = [][]int{{1, 2}, {1, 0}, {2, 0}}
 	queries = [][]int{{1, 0}, {1, 2}}
 	exp = []bool{true, true}
+	if r := checkIfPrerequisite(numCourses, prerequisties, queries); !reflect.DeepEqual(exp, r) {
+		t.Fatalf("expect %v get %v", exp, r)
+	}
 }

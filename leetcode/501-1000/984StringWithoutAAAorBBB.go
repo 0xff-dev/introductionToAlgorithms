@@ -8,7 +8,6 @@ func strWithout3a3b(a int, b int) string {
 	)
 
 	for a > 0 || b > 0 {
-		writeA = false
 		l = len(ret)
 		if l >= 2 && ret[l-1] == ret[l-2] {
 			writeA = ret[l-1] == 'b'

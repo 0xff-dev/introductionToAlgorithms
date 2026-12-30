@@ -26,11 +26,9 @@ func maxValue3660(nums []int) []int {
 		pMax := prevMax[r].value
 		pivotIndex := prevMax[r].index
 
-		currMax := pMax
+		currMax := rightMax
 		if pMax <= rightMin {
 			currMax = pMax
-		} else {
-			currMax = rightMax
 		}
 
 		nextRightMin := rightMin

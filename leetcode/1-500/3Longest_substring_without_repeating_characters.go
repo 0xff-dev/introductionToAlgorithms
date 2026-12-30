@@ -1,6 +1,5 @@
 package leetcode
 
-//
 func lengthOfLongestSubstring(s string) int {
 	r := 0
 	if len(s) == 0 {
@@ -49,11 +48,11 @@ func lengthOfLongestSubstring1(s string) int {
 		} else {
 			m[s[end]] = end
 			if idx+1 > start {
-				start = idx+1
+				start = idx + 1
 			}
 		}
 		if end-start+1 > r {
-			r= end-start+1
+			r = end - start + 1
 		}
 		end++
 	}

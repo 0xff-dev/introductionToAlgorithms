@@ -14,8 +14,8 @@ func IsPopOrder(order, in []int) bool {
 			top, _ = s1.Top()
 			top2, _ = s2.Top()
 			if top == top2 {
-				s1.Pop()
-				s2.Pop()
+				_, _ = s1.Pop()
+				_, _ = s2.Pop()
 			}
 		}
 	}

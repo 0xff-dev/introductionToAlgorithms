@@ -15,7 +15,7 @@ func maxProduct(nums []int) int {
 		}
 
 		if r[idx] != 0 {
-			for i := idx-1; i >= 0 && r[i] != 0; i-- {
+			for i := idx - 1; i >= 0 && r[i] != 0; i-- {
 				tmp := r[idx] / r[i]
 				if tmp > maxRes {
 					maxRes = tmp

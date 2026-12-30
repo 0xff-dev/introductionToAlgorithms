@@ -13,7 +13,7 @@ func countElements(nums []int) int {
 		check[n]++
 	}
 	if len(check) > 2 {
-		return len(nums)-check[max]-check[min]
+		return len(nums) - check[max] - check[min]
 	}
 	return 0
 }

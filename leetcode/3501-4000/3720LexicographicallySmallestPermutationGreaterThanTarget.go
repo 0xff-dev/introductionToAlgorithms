@@ -34,9 +34,9 @@ func lexGreaterPermutation(s string, target string) string {
 	}
 	size := len(target)
 	ret := make([]byte, size)
-	index, i := 0, byte('0')
+	index := 0
 	for ; index < size; index++ {
-		i = target[index] - 'a'
+		i := target[index] - 'a'
 		if count[i] == 0 {
 			break
 		}

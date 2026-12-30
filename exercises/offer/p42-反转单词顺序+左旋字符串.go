@@ -5,8 +5,9 @@ import (
 )
 
 // ReverseString reverse a string
+//
 //	example:
-// 		I am a student.
+//		I am a student.
 //		student. a am I
 func reverseWord(str string) string {
 	strBytes := []byte(str)
