@@ -1,7 +1,7 @@
 # DSA
 
 [![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![CI](https://img.shields.io/github/actions/workflow/status/0xff-dev/introductionToAlgorithms/ci.yml?logo=github&logoColor=white&label=)](https://github.com/0xff-dev/introductionToAlgorithms/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/0xff-dev/dsa/ci.yml?logo=github&logoColor=white&label=)](https://github.com/0xff-dev/dsa/actions/workflows/ci.yml)
 
 算法与数据结构练习，持续更新。
 

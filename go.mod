@@ -1,4 +1,4 @@
-module introductionToAlgorithms
+module github.com/0xff-dev/dsa
 
 go 1.27
 
