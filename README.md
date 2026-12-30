@@ -1,5 +1,8 @@
 # 算法与数据结构
 
+[![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Test](https://img.shields.io/github/actions/workflow/status/0xff-dev/introductionToAlgorithms/test.yml?logo=github&logoColor=white&label=)](https://github.com/0xff-dev/introductionToAlgorithms/actions/workflows/test.yml)
+
 算法数据结构, 持续更新。
 
 ## 基础
