@@ -1,6 +1,6 @@
 package leetcode
 
-// 哈哈哈哈哈， challengeProgrammingDatastructure/13-3-single-source-shortest-path-1.go dijkstra模板
+// Dijkstra 模板见 exercises/spiralbook/13-3-single-source-shortest-path-1.go。
 func maxProbability(n int, edges [][]int, succProb []float64, start int, end int) float64 {
 	adj := make(map[int]map[int]float64)
 	for idx, edge := range edges {

@@ -1,5 +1,9 @@
 # 数据结构
 
-链表，栈，队列，并查集, 树等。
+链表、栈、队列、集合、树和缓存。
 
-图遍历、最短路和最小生成树在[经典算法](../algorithm/README.md)。
+- [树遍历](tree_traverse.go)
+- [缓存](cache/)
+- [从尾部开始分组反转链表](list/reverse_k_from_tail.go)
+
+在仓库根目录运行 `make test-datastructure`。

@@ -1,10 +1,9 @@
 # 动态规划
 
-| 实现 | 状态 | 时间复杂度 |
-| --- | --- | --- |
-| [零钱兑换](coin_change.go) | 某个金额所需的最少硬币数，`-1` 表示无解 | O(目标金额)，硬币面值固定 |
-| [最长公共子序列](lcs.go) | 两个前缀的最长公共子序列长度，另有滚动数组版 | O(nm) 计算长度 |
-| [矩阵链乘法](matrix.go) | 连续矩阵区间的最少乘法次数 | O(n³) |
-| [钢条切割](steelBarCutting.go) | 不同长度的钢条可取得的最大收益 | 见实现 |
+- [零钱兑换](coin_change.go)
+- [最长公共子序列](lcs.go)
+- [矩阵链乘法](matrix.go)
+- [钢条切割](steelBarCutting.go)
+- [三段颜色划分](leaves.go)
 
-进阶练习见[三段颜色划分](../../practice/dp/leaves.go)和[充电站路径决策](../../practice/hdu/2059.go)。
+在仓库根目录运行 `go test ./algorithm/dp`。

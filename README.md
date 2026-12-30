@@ -1,30 +1,28 @@
 # 算法与数据结构
 
-算法与数据结构代码库
+算法数据结构, 持续更新。
 
 ## 基础
 
-- [经典算法](algorithm/README.md) · 排序、字符串匹配、图算法、动态规划、回溯等。
-- [数据结构](datastructure/README.md) · 链表、栈、队列、树、Trie 和缓存等。
+- [经典算法](algorithm/README.md)
+- [数据结构](datastructure/README.md)
 
-## 强化
+## 练习
 
-- **书**
-  - [Ant Book](challengeProgramming/README.md)
-  - [Spiral Book](challengeProgrammingDatastructure/README.md) 
-  - [剑指 Offer](offer/README.md)
+- [书籍习题](exercises/README.md)
+- [LeetCode](leetcode/README.md)
 
-- **OJ**
-  - [LeetCode](leetcode/README.md)
+## 测试
 
-## 其他
-- [其他练习](practice/README.md)
-- [Go 实验](golang/README.md)
-
-## 运行测试
+在仓库根目录运行。
 
 ```sh
-go test ./...
-go test ./algorithm/... ./datastructure/...
-go test ./leetcode/1-500
+make test
+make test-algorithm
+make test-datastructure
+make test-exercises
+make test-leetcode
+make test-leetcode RANGE=1-500
 ```
+
+也可以直接运行 `go test ./...`。
