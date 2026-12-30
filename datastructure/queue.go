@@ -1,39 +1,34 @@
 package datastructure
 
 type queue struct {
-	Size int
-	Data []*treeNode
+	nodes []*treeNode
 }
 
 func NewQueue() *queue {
-	return &queue{
-		Size: 0,
-		Data: []*treeNode{},
+	return &queue{}
+}
+
+func (q *queue) Enqueue(node *treeNode) {
+	q.nodes = append(q.nodes, node)
+}
+
+func (q *queue) Empty() bool {
+	return len(q.nodes) == 0
+}
+
+func (q *queue) Peek() *treeNode {
+	if q.Empty() {
+		return nil
 	}
+	return q.nodes[0]
 }
 
-func (self *queue) EnQueue(node *treeNode) {
-	self.Data = append(self.Data, node)
-	self.Size++
-}
-
-func (self *queue) Empty() bool {
-	return self.Size == 0
-}
-
-func (self *queue) Peek() *treeNode {
-	if !self.Empty() {
-		return self.Data[0]
+func (q *queue) Dequeue() *treeNode {
+	if q.Empty() {
+		return nil
 	}
-	return nil
-}
-
-func (self *queue) DeQueue() *treeNode {
-	if !self.Empty() {
-		front := self.Data[0]
-		self.Data = self.Data[1:]
-		self.Size--
-		return front
-	}
-	return nil
+	front := q.nodes[0]
+	q.nodes[0] = nil
+	q.nodes = q.nodes[1:]
+	return front
 }

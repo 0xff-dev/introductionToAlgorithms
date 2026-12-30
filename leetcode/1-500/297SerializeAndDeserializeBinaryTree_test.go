@@ -18,7 +18,7 @@ func TestConstructor297(t *testing.T) {
 	}
 	str := c.serialize(tree)
 	if r := c.deserialize(str); !reflect.DeepEqual(r, tree) {
-		r.Floor()
+		t.Log(r.LevelValues())
 		t.Fatalf("expect %v get %v", tree, r)
 	}
 
@@ -28,7 +28,7 @@ func TestConstructor297(t *testing.T) {
 	}
 	str = c.serialize(tree)
 	if r := c.deserialize(str); !reflect.DeepEqual(r, tree) {
-		r.Floor()
+		t.Log(r.LevelValues())
 		t.Fatalf("expect %v get %v", tree, r)
 	}
 
@@ -39,7 +39,7 @@ func TestConstructor297(t *testing.T) {
 	}
 	str = c.serialize(tree)
 	if r := c.deserialize(str); !reflect.DeepEqual(r, tree) {
-		r.Floor()
+		t.Log(r.LevelValues())
 		t.Fatalf("expect %v get %v", tree, r)
 	}
 }

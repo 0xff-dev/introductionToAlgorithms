@@ -41,7 +41,7 @@ func TestRBTreeDelete(t *testing.T) {
 
 func checkRBTree(t *testing.T, tree *RBTree, want []int) {
 	t.Helper()
-	if tree.Root != nil && tree.Root.Color == RED {
+	if tree.Root != nil && tree.Root.Color == red {
 		t.Fatal("red-black tree root is red")
 	}
 	got := make([]int, 0, len(want))
@@ -55,7 +55,7 @@ func checkRBTree(t *testing.T, tree *RBTree, want []int) {
 			t.Fatalf("invalid parent link or cycle at %d", node.Value())
 		}
 		visited[node] = true
-		if node.Color == RED && parent != nil && parent.Color == RED {
+		if node.Color == red && parent != nil && parent.Color == red {
 			t.Fatalf("consecutive red nodes at %d", node.Value())
 		}
 		left := walk(node.Left, node)
@@ -64,7 +64,7 @@ func checkRBTree(t *testing.T, tree *RBTree, want []int) {
 		if left != right {
 			t.Fatalf("unequal black height at %d: %d and %d", node.Value(), left, right)
 		}
-		if node.Color == BLACk {
+		if node.Color == black {
 			return left + 1
 		}
 		return left

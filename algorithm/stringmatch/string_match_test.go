@@ -10,7 +10,7 @@ func TestStringMatch(t *testing.T) {
 		name  string
 		match func(string, string) []int
 	}{
-		{"native", NativeMatch},
+		{"naive", NaiveMatch},
 		{"rabin-karp", RabinKarp},
 		{"kmp", KMP},
 	}

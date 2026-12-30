@@ -29,7 +29,7 @@ func TestDeleteNode(t *testing.T) {
 		},
 	}
 	root := deleteNode(tree, 7)
-	root.Floor()
+	t.Log(root.LevelValues())
 
 	tree = &TreeNode{Val: 5, Left: nil, Right: nil}
 	if root = deleteNode(tree, 5); root != nil {

@@ -1,8 +1,7 @@
 package sort
 
-// CountSort returns a sorted copy of nums. Values must be nonnegative, with a
-// maximum small enough for a count array indexed by value.
-func CountSort(nums []int) []int {
+// 只适合值域较小的非负整数。
+func CountingSort(nums []int) []int {
 	largest := -1
 	for _, value := range nums {
 		largest = max(largest, value)

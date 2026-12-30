@@ -1,191 +1,186 @@
-/*
-	Achieve binary tree, binary search tree, read black tree, balanced binary tree
-*/
-
 package datastructure
 
-import "fmt"
+import "slices"
 
-// traverse
-func (tNode *treeNode) PreOrder() {
-	if tNode == nil {
-		return
+func (root *treeNode) PreOrder() []int {
+	var values []int
+	var walk func(*treeNode)
+	walk = func(node *treeNode) {
+		if node == nil {
+			return
+		}
+		values = append(values, node.Value())
+		walk(node.Left)
+		walk(node.Right)
 	}
-	tNode.Print()
-	if tNode.Left != nil {
-		tNode.Left.PreOrder()
-	}
-	if tNode.Right != nil {
-		tNode.Right.PreOrder()
-	}
+	walk(root)
+	return values
 }
 
-func (tNode *treeNode) InOrder() {
-	if tNode == nil {
-		return
+func (root *treeNode) InOrder() []int {
+	var values []int
+	var walk func(*treeNode)
+	walk = func(node *treeNode) {
+		if node == nil {
+			return
+		}
+		walk(node.Left)
+		values = append(values, node.Value())
+		walk(node.Right)
 	}
-	if tNode.Left != nil {
-		tNode.Left.InOrder()
-	}
-	tNode.Print()
-	if tNode.Right != nil {
-		tNode.Right.InOrder()
-	}
+	walk(root)
+	return values
 }
 
-func (tNode *treeNode) PostOrder() {
-	if tNode == nil {
-		return
+func (root *treeNode) PostOrder() []int {
+	var values []int
+	var walk func(*treeNode)
+	walk = func(node *treeNode) {
+		if node == nil {
+			return
+		}
+		walk(node.Left)
+		walk(node.Right)
+		values = append(values, node.Value())
 	}
-	if tNode.Left != nil {
-		tNode.Left.PostOrder()
-	}
-	if tNode.Right != nil {
-		tNode.Right.PostOrder()
-	}
-	tNode.Print()
+	walk(root)
+	return values
 }
 
-// stack
-func (tNode *treeNode) PreOrder1() {
-	if tNode == nil {
-		return
-	}
+func (root *treeNode) PreOrderIterative() []int {
+	var values []int
 	stack := NewStack()
-	root := tNode
-	for root != nil || !stack.Empty() {
-		for ; root != nil; root = root.Left {
-			root.Print()
-			stack.Push(root)
+	for node := root; node != nil || !stack.Empty(); {
+		for ; node != nil; node = node.Left {
+			values = append(values, node.Value())
+			stack.Push(node)
 		}
-		if !stack.Empty() {
-			root, _ = stack.Pop()
-			root = root.Right
-		}
+		node, _ = stack.Pop()
+		node = node.Right
 	}
+	return values
 }
 
-func (tNode *treeNode) InOrder1() {
-	if tNode == nil {
-		return
-	}
+func (root *treeNode) InOrderIterative() []int {
+	var values []int
 	stack := NewStack()
-	root := tNode
-	for root != nil || !stack.Empty() {
-		for ; root != nil; root = root.Left {
-			stack.Push(root)
+	for node := root; node != nil || !stack.Empty(); {
+		for ; node != nil; node = node.Left {
+			stack.Push(node)
 		}
-		if !stack.Empty() {
-			root, _ = stack.Pop()
-			root.Print()
-			root = root.Right
-		}
+		node, _ = stack.Pop()
+		values = append(values, node.Value())
+		node = node.Right
 	}
+	return values
 }
 
-func (tNode *treeNode) PostOrder1() {
-	if tNode == nil {
-		return
-	}
+func (root *treeNode) PostOrderIterative() []int {
+	var values []int
 	stack := NewStack()
-	root := tNode
-	for root != nil || !stack.Empty() {
-		for ; root != nil; root = root.Left {
-			stack.Push(root)
-			stack.Push(root)
+	for node := root; node != nil || !stack.Empty(); {
+		for ; node != nil; node = node.Right {
+			values = append(values, node.Value())
+			stack.Push(node)
 		}
-		if !stack.Empty() {
-			root, _ = stack.Pop()
-			if topNod, err := stack.Top(); err == nil && topNod == root {
-				root = root.Right
-			} else {
-				root.Print()
-				root = nil
-			}
-		}
+		node, _ = stack.Pop()
+		node = node.Left
 	}
+	slices.Reverse(values)
+	return values
 }
 
-func (tNode *treeNode) Floor() {
-	if tNode == nil {
-		return
+func (root *treeNode) LevelOrder() []int {
+	if root == nil {
+		return nil
 	}
+
+	var values []int
 	queue := NewQueue()
-	queue.EnQueue(tNode)
+	queue.Enqueue(root)
 	for !queue.Empty() {
-		node := queue.DeQueue()
-		node.Print()
+		node := queue.Dequeue()
+		values = append(values, node.Value())
 		if node.Left != nil {
-			queue.EnQueue(node.Left)
+			queue.Enqueue(node.Left)
 		}
 		if node.Right != nil {
-			queue.EnQueue(node.Right)
+			queue.Enqueue(node.Right)
 		}
 	}
+	return values
 }
 
-// 其他的树的常用算法总结
-// 所有的节点数量
-func (tNode *treeNode) AllNodeQuantity() int {
-	if tNode == nil {
+func (root *treeNode) CountNodes() int {
+	if root == nil {
 		return 0
 	}
-	return tNode.Left.AllNodeQuantity() + tNode.Right.AllNodeQuantity() + 1
+	return 1 + root.Left.CountNodes() + root.Right.CountNodes()
 }
 
-// 叶子节点数量
-func (tNode *treeNode) LeavesQuantity() int {
-	if tNode == nil {
+func (root *treeNode) CountLeaves() int {
+	if root == nil {
 		return 0
 	}
-	if tNode.Right == nil && tNode.Left == nil {
+	if root.Left == nil && root.Right == nil {
 		return 1
 	}
-	return tNode.Left.LeavesQuantity() + tNode.Right.LeavesQuantity()
+	return root.Left.CountLeaves() + root.Right.CountLeaves()
 }
 
-//树的深度
-func (tNode *treeNode) TreeDepth() int {
-	if tNode == nil {
+// 高度按节点数算。
+func (root *treeNode) TreeHeight() int {
+	if root == nil {
 		return 0
 	}
-	left := tNode.Left.TreeDepth() + 1
-	right := tNode.Right.TreeDepth() + 1
-	if left > right {
-		return left
-	}
-	return right
+	return 1 + max(root.Left.TreeHeight(), root.Right.TreeHeight())
 }
 
-// 第k层的节点数量
-func (tNode *treeNode) KthNodeQuantity(k int) int {
-	if tNode == nil {
+func (root *treeNode) CountAtLevel(level int) int {
+	if root == nil || level < 1 {
 		return 0
 	}
-	if k == 1 {
+	if level == 1 {
 		return 1
 	}
-	return tNode.Left.KthNodeQuantity(k-1) + tNode.Right.KthNodeQuantity(k-1)
+	return root.Left.CountAtLevel(level-1) + root.Right.CountAtLevel(level-1)
 }
 
-// pre, in ==> post
-func FindPostOrder(pre, in []int) {
-	if len(pre) == 0 {
-		return
+// 节点值不能重复。
+func PostOrderFromTraversals(preOrder, inOrder []int) ([]int, bool) {
+	if len(preOrder) != len(inOrder) {
+		return nil, false
 	}
-	if len(pre) == 1 {
-		fmt.Println("item: ", pre[0])
-		return
+
+	positions := make(map[int]int, len(inOrder))
+	for i, value := range inOrder {
+		if _, exists := positions[value]; exists {
+			return nil, false
+		}
+		positions[value] = i
 	}
-	root := pre[0]
-	rootIndex := 0
-	for ; in[rootIndex] != root; rootIndex++ {
+
+	var postOrder []int
+	next := 0
+	var walk func(int, int) bool
+	walk = func(left, right int) bool {
+		if left == right {
+			return true
+		}
+		value := preOrder[next]
+		split, exists := positions[value]
+		if !exists || split < left || split >= right {
+			return false
+		}
+		next++
+		if !walk(left, split) || !walk(split+1, right) {
+			return false
+		}
+		postOrder = append(postOrder, value)
+		return true
 	}
-	if rootIndex > 0 {
-		FindPostOrder(pre[1:rootIndex+1], in[:rootIndex])
+	if !walk(0, len(inOrder)) {
+		return nil, false
 	}
-	if rootIndex < len(in)-1 {
-		FindPostOrder(pre[rootIndex+1:], in[rootIndex+1:])
-	}
-	fmt.Println("item: ", root)
+	return postOrder, true
 }

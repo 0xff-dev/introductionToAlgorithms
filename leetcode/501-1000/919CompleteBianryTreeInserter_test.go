@@ -16,5 +16,5 @@ func TestConstructor919(t *testing.T) {
 		t.Fatalf("expect 2 get %d", r)
 	}
 	x := o.Get_root()
-	x.Floor()
+	t.Log(x.LevelValues())
 }

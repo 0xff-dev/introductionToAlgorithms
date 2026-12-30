@@ -1,38 +1,20 @@
 package dp
 
-import (
-	"fmt"
-	"testing"
-)
+import "testing"
 
-func TestMinMatrixCalculateCount(t *testing.T) {
-	matrixs := []matrix{
-		{
-			30,
-			35,
-		},
-		{
-			35,
-			15,
-		},
-		{
-			15,
-			5,
-		},
-		{
-			5,
-			10,
-		},
-		{
-			10,
-			20,
-		},
-		{
-			20,
-			25,
-		},
-	}
-	for k, v := range MinMatrixCalculateCount(matrixs) {
-		fmt.Println(fmt.Sprintf("key: %s ---> val: %d", k, v))
+func TestMatrixChainCost(t *testing.T) {
+	for _, test := range []struct {
+		dimensions []int
+		want       int
+	}{
+		{nil, 0},
+		{[]int{2, 3}, 0},
+		{[]int{2, 3, 4}, 24},
+		{[]int{100, 100, 100}, 1_000_000},
+		{[]int{30, 35, 15, 5, 10, 20, 25}, 15_125},
+	} {
+		if got := MatrixChainCost(test.dimensions); got != test.want {
+			t.Errorf("MatrixChainCost(%v) = %d, want %d", test.dimensions, got, test.want)
+		}
 	}
 }

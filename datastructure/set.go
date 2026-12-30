@@ -64,7 +64,7 @@ func (set Set) IsSubset(other Set) bool {
 	return true
 }
 
-func (set Set) IsSuperSet(other Set) bool {
+func (set Set) IsSuperset(other Set) bool {
 	return other.IsSubset(set)
 }
 

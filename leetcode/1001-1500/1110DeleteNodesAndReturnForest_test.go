@@ -21,7 +21,7 @@ func TestDelNodes(t *testing.T) {
 	}
 	ans := delNodes(tree, []int{3, 5})
 	for _, te := range ans {
-		te.Floor()
+		t.Log(te.LevelValues())
 		fmt.Println("---")
 	}
 }

@@ -1,7 +1,5 @@
 package backtracking
 
-// CountNQueens counts the ways to place n queens on an n-by-n board.
-// A board of size zero has one arrangement, the empty board.
 func CountNQueens(n int) int {
 	if n < 0 {
 		return 0

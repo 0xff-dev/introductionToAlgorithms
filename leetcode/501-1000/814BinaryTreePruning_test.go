@@ -14,7 +14,7 @@ func TestPruneTree(t *testing.T) {
 	}
 	t1 := pruneTree(tree)
 	t.Logf("t1 == nil: %v", t1 == nil)
-	t1.Floor()
+	t.Log(t1.LevelValues())
 
 	tree = &TreeNode{
 		Val: 1,
@@ -30,7 +30,7 @@ func TestPruneTree(t *testing.T) {
 	}
 	t1 = pruneTree(tree)
 	t.Logf("t1 == nil: %v", t1 == nil)
-	t1.Floor()
+	t.Log(t1.LevelValues())
 
 	tree = &TreeNode{
 		Val: 1,
@@ -56,5 +56,5 @@ func TestPruneTree(t *testing.T) {
 
 	t1 = pruneTree(tree)
 	t.Logf("t1 == nil: %v", t1 == nil)
-	t1.Floor()
+	t.Log(t1.LevelValues())
 }

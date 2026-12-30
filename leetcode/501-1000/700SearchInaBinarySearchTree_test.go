@@ -16,5 +16,5 @@ func TestSearchBST(t *testing.T) {
 	}
 
 	n := searchBST(tree, 2)
-	n.Floor()
+	t.Log(n.LevelValues())
 }

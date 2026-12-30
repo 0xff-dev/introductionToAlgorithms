@@ -1,11 +1,16 @@
 package leetcode
 
+type Node struct {
+	Val    int
+	Next   *Node
+	Random *Node
+}
+
 func copyRandomList(head *Node) *Node {
 	if head == nil {
 		return head
 	}
 	extendList(head)
-	//head.Dis()
 	addRandomPointer(head)
 	_, head = splitList(head)
 	return head

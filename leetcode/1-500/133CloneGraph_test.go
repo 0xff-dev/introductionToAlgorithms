@@ -1,45 +1,34 @@
 package leetcode
 
-import (
-	"fmt"
-	"testing"
-)
-
-func graphDis(node *GraphNode, visited map[int]struct{}) {
-	if _, ok := visited[node.Val]; ok {
-		return
-	}
-	visited[node.Val] = struct{}{}
-	if len(node.Neighbors) == 0 {
-		fmt.Printf("%d don't have neighobrs.", node.Val)
-		return
-	}
-	for _, nei := range node.Neighbors {
-		fmt.Printf("%d-----%d\n", node.Val, nei.Val)
-		graphDis(nei, visited)
-	}
-}
+import "testing"
 
 func TestCloneGraph(t *testing.T) {
-	graph := &GraphNode{Val: 1, Neighbors: make([]*GraphNode, 0)}
-	graph1 := &GraphNode{Val: 2, Neighbors: make([]*GraphNode, 0)}
-	graph2 := &GraphNode{Val: 3, Neighbors: make([]*GraphNode, 0)}
-	graph3 := &GraphNode{Val: 4, Neighbors: make([]*GraphNode, 0)}
-	graph.Neighbors = []*GraphNode{graph1, graph3}
-	graph1.Neighbors = []*GraphNode{graph, graph2}
-	graph2.Neighbors = []*GraphNode{graph1, graph3}
-	graph3.Neighbors = []*GraphNode{graph, graph2}
+	if cloneGraph(nil) != nil {
+		t.Fatal("a nil input should produce a nil graph")
+	}
 
-	vis := make(map[int]struct{})
-	graphDis(graph, vis)
+	first, second, third := &GraphNode{Val: 1}, &GraphNode{Val: 2}, &GraphNode{Val: 3}
+	first.Neighbors = []*GraphNode{second, third}
+	second.Neighbors = []*GraphNode{first, third}
+	third.Neighbors = []*GraphNode{first, second}
 
-	t.Log("clone test...\n")
-	clone := cloneGraph(graph)
-	visited := make(map[int]struct{})
-	graphDis(clone, visited)
-
-	nGraph := &GraphNode{Val: 1, Neighbors: nil}
-	clone = cloneGraph(nGraph)
-	nVis := make(map[int]struct{})
-	graphDis(clone, nVis)
+	copies := make(map[*GraphNode]*GraphNode)
+	originals := map[*GraphNode]bool{first: true, second: true, third: true}
+	var check func(*GraphNode, *GraphNode)
+	check = func(original, clone *GraphNode) {
+		if previous, ok := copies[original]; ok {
+			if clone != previous {
+				t.Fatal("multiple input edges should reference the same cloned node")
+			}
+			return
+		}
+		if clone == nil || originals[clone] || clone.Val != original.Val || len(clone.Neighbors) != len(original.Neighbors) {
+			t.Fatalf("node %d was not cloned correctly", original.Val)
+		}
+		copies[original] = clone
+		for i, neighbor := range original.Neighbors {
+			check(neighbor, clone.Neighbors[i])
+		}
+	}
+	check(first, cloneGraph(first))
 }

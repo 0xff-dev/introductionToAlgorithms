@@ -34,22 +34,11 @@ type treeNode struct {
 	Left   *treeNode
 	Right  *treeNode
 	Parent *treeNode // this is only for find parent function, in others ways, this var will not be used.
-	Depth  int
+	Height int
 	Color  bool
 }
 
-func (tNode *treeNode) Print() {
-	fmt.Printf("---tree data: %v--- color: %s\n", tNode.Data, tNode.color())
-}
-
-func (tNode *treeNode) color() string {
-	if tNode.Color {
-		return "RED"
-	}
-	return "BLACK"
-}
-
-type AvlTree struct {
+type AVLTree struct {
 	Root *treeNode
 }
 
@@ -58,8 +47,8 @@ type RBTree struct {
 }
 
 const (
-	RED   = true
-	BLACk = false
+	red   = true
+	black = false
 )
 
 func (node *treeNode) Value() int {

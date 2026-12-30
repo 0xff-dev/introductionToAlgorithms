@@ -1,9 +1,6 @@
 package graph
 
-import (
-	"fmt"
-	"testing"
-)
+import "testing"
 
 func tree() []Edge {
 	edges := make([]Edge, 0)
@@ -25,19 +22,32 @@ func tree() []Edge {
 }
 
 func TestKruskal(t *testing.T) {
-	edges := tree()
-	e, w := Kruskal(edges)
-	t.Log("weight: ", w)
-	for _, item := range e {
-		fmt.Print(item)
+	edges, weight := Kruskal(tree())
+	if len(edges) != 8 || weight != 37 {
+		t.Fatalf("Kruskal = %d edges with weight %d, want 8 and 37", len(edges), weight)
 	}
 }
 
 func TestPrim(t *testing.T) {
-	edges := tree()
-	visited, r := prim(edges, 9)
-	t.Log(r)
-	for e := range visited {
-		fmt.Print(string(e))
+	for _, test := range []struct {
+		name           string
+		edges          []Edge
+		start          byte
+		vertices, want int
+		connected      bool
+	}{
+		{"tree", tree(), 'e', 9, 37, true},
+		{"large weight", []Edge{{'a', 'b', 70_000}}, 'b', 2, 70_000, true},
+		{"parallel edges", []Edge{{'a', 'b', 4}, {'a', 'b', -2}, {'b', 'c', 1}}, 'a', 3, -1, true},
+		{"disconnected", []Edge{{'a', 'b', 1}}, 'a', 3, 0, false},
+		{"single vertex", nil, 'a', 1, 0, true},
+		{"empty", nil, 0, 0, 0, true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			weight, ok := Prim(test.edges, test.start, test.vertices)
+			if weight != test.want || ok != test.connected {
+				t.Fatalf("Prim = (%d, %t), want (%d, %t)", weight, ok, test.want, test.connected)
+			}
+		})
 	}
 }

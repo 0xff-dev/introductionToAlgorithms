@@ -1,42 +1,39 @@
 package datastructure
 
-import "fmt"
+import "errors"
 
-// this stack only for tree, we can change it to others types
+var errEmptyStack = errors.New("empty stack")
+
 type stack struct {
-	Size int
-	Data []*treeNode
-}
-
-func (self *stack) Empty() bool {
-	return self.Size == 0
-}
-
-func (self *stack) Push(data *treeNode) {
-	self.Data = append(self.Data, data)
-	self.Size++
-}
-
-func (self *stack) Top() (*treeNode, error) {
-	if !self.Empty() {
-		return self.Data[self.Size-1], nil
-	}
-	return nil, fmt.Errorf("empty stack")
-}
-
-func (self *stack) Pop() (*treeNode, error) {
-	if !self.Empty() {
-		self.Size--
-		topData := self.Data[self.Size]
-		self.Data = self.Data[:self.Size]
-		return topData, nil
-	}
-	return nil, fmt.Errorf("empty stack")
+	nodes []*treeNode
 }
 
 func NewStack() *stack {
-	return &stack{
-		Size: 0,
-		Data: []*treeNode{},
+	return &stack{}
+}
+
+func (s *stack) Empty() bool {
+	return len(s.nodes) == 0
+}
+
+func (s *stack) Push(node *treeNode) {
+	s.nodes = append(s.nodes, node)
+}
+
+func (s *stack) Top() (*treeNode, error) {
+	if s.Empty() {
+		return nil, errEmptyStack
 	}
+	return s.nodes[len(s.nodes)-1], nil
+}
+
+func (s *stack) Pop() (*treeNode, error) {
+	if s.Empty() {
+		return nil, errEmptyStack
+	}
+	last := len(s.nodes) - 1
+	node := s.nodes[last]
+	s.nodes[last] = nil
+	s.nodes = s.nodes[:last]
+	return node, nil
 }

@@ -1,5 +1,10 @@
 package leetcode
 
+type GraphNode struct {
+	Val       int
+	Neighbors []*GraphNode
+}
+
 func cloneGraph(node *GraphNode) *GraphNode {
 	if node == nil {
 		return nil
@@ -13,7 +18,7 @@ func cloneGraph(node *GraphNode) *GraphNode {
 	return newRoot
 }
 
-/// 记得这东西如何停止，别特么的
+// / 记得这东西如何停止，别特么的
 func cloneGraphAux(node, newRoot *GraphNode, selfMap map[int]*GraphNode, visited map[int]struct{}) {
 	if _, ok := visited[node.Val]; ok {
 		return

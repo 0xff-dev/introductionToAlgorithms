@@ -2,10 +2,10 @@ package leetcode
 
 import "testing"
 
-func TestDeleteNode1(t *testing.T) {
-	head := &ListNode{Val: 4, Next: nil}
-	del := &ListNode{Val: 5, Next: &ListNode{Val: 1, Next: &ListNode{Val: 9, Next: nil}}}
-	head.Next = del
-	deleteNode1(del)
-	head.Dis()
+func TestDeleteLinkedListNode(t *testing.T) {
+	head := listFromValues(4, 5, 1, 9)
+	deleteNode1(head.Next)
+	requireListValues(t, head, 4, 1, 9)
+	deleteNode1(head)
+	requireListValues(t, head, 1, 9)
 }

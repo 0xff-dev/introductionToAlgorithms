@@ -1,7 +1,6 @@
 package graph
 
-// CountOilDeposits counts groups of '@' cells connected horizontally,
-// vertically, or diagonally.
+// 八连通。
 func CountOilDeposits(grid []string) int {
 	visited := make([][]bool, len(grid))
 	for row, cells := range grid {

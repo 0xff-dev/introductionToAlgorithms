@@ -1,12 +1,12 @@
 package leetcode
 
-func nAryPreorder(root *MultiChildNode) []int {
+func nAryPreorder(root *NaryNode) []int {
 	nodes := make([]int, 0)
 	nAryPreorderAux(root, &nodes)
 	return nodes
 }
 
-func nAryPreorderAux(root *MultiChildNode, nodes *[]int) {
+func nAryPreorderAux(root *NaryNode, nodes *[]int) {
 	if root == nil {
 		return
 	}

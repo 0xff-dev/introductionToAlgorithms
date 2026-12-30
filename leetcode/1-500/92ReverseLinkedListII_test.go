@@ -3,19 +3,7 @@ package leetcode
 import "testing"
 
 func TestReverseBetween(t *testing.T) {
-	l := &ListNode{Val: 1, Next: &ListNode{Val: 2, Next: &ListNode{Val: 3, Next: &ListNode{Val: 4, Next: &ListNode{Val: 5, Next: nil}}}}}
-	head := reverseBetween(l, 2, 4)
-	head.Dis()
-
-	l = &ListNode{Val: 1, Next: &ListNode{Val: 2, Next: &ListNode{Val: 3, Next: &ListNode{Val: 4, Next: &ListNode{Val: 5, Next: nil}}}}}
-	head = reverseBetween(l, 1, 5)
-	head.Dis()
-
-	l = &ListNode{Val: 1, Next: &ListNode{Val: 2, Next: &ListNode{Val: 3, Next: &ListNode{Val: 4, Next: &ListNode{Val: 5, Next: nil}}}}}
-	head = reverseBetween(l, 3, 3)
-	head.Dis()
-
-	l = &ListNode{Val: 1, Next: nil}
-	head = reverseBetween(l, 1, 1)
-	head.Dis()
+	requireListValues(t, reverseBetween(listFromValues(1, 2, 3, 4, 5), 2, 4), 1, 4, 3, 2, 5)
+	requireListValues(t, reverseBetween(listFromValues(1, 2, 3), 1, 3), 3, 2, 1)
+	requireListValues(t, reverseBetween(listFromValues(1), 1, 1), 1)
 }

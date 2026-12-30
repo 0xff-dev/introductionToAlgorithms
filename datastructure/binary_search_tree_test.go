@@ -48,3 +48,22 @@ func TestDeleteNodeKeepsParentLinks(t *testing.T) {
 	}
 	DeleteNode(nil, 0)
 }
+
+func TestToDoublyLinkedList(t *testing.T) {
+	root := &treeNode{Data: 4}
+	for _, key := range []int{1, 7, 3, 6} {
+		root.InsertNode(key)
+	}
+
+	node := root.ToDoublyLinkedList()
+	var previous *treeNode
+	for _, want := range []int{1, 3, 4, 6, 7} {
+		if node == nil || node.Value() != want || node.Left != previous || node.Parent != nil {
+			t.Fatalf("expected %d with a valid backward link and no tree parent", want)
+		}
+		previous, node = node, node.Right
+	}
+	if node != nil {
+		t.Fatal("list contains extra nodes")
+	}
+}

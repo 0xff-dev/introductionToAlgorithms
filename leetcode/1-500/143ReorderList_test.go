@@ -1,19 +1,13 @@
 package leetcode
 
-import (
-	"testing"
-)
+import "testing"
 
 func TestReorderList(t *testing.T) {
-	head := &ListNode{Val: 1, Next: &ListNode{Val: 2, Next: &ListNode{Val: 3, Next: &ListNode{Val: 4, Next: nil}}}}
-	reorderList(head)
-	head.Dis()
+	even := listFromValues(1, 2, 3, 4)
+	reorderList(even)
+	requireListValues(t, even, 1, 4, 2, 3)
 
-	head = &ListNode{Val: 1, Next: &ListNode{Val: 2, Next: &ListNode{Val: 3, Next: &ListNode{Val: 4, Next: &ListNode{Val: 5, Next: nil}}}}}
-	reorderList(head)
-	head.Dis()
-
-	head = &ListNode{Val: 1, Next: &ListNode{Val: 2, Next: &ListNode{Val: 3, Next: nil}}}
-	reorderList(head)
-	head.Dis()
+	odd := listFromValues(1, 2, 3, 4, 5)
+	reorderList(odd)
+	requireListValues(t, odd, 1, 5, 2, 4, 3)
 }

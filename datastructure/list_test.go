@@ -25,7 +25,7 @@ func (self *testType) Print() {
 
 func TestList_Sort(t *testing.T) {
 	for _, values := range [][]int{nil, {1}, {3, 1, 2, 0, 4}, {4, 0, 1, 3, 2}, {2, 2, 1, 3, 2}} {
-		list := New()
+		list := NewList()
 		for _, value := range values {
 			list.InsertTail(&testType{value})
 		}
@@ -57,19 +57,19 @@ func listValues(list *List) []int {
 }
 
 func TestList_CycleNode(t *testing.T) {
-	list := New()
+	list := NewList()
 	for in := 0; in < 6; in++ {
 		list.InsertTail(&testType{in})
 	}
-	New().SetCircle(0)
-	list.SetCircle(-1)
-	list.SetCircle(6)
-	if hasCycle, _ := list.HasCircle(); hasCycle {
+	NewList().LinkTailTo(0)
+	list.LinkTailTo(-1)
+	list.LinkTailTo(6)
+	if hasCycle, _ := list.HasCycle(); hasCycle {
 		t.Fatal("invalid cycle index created a cycle")
 	}
-	list.SetCircle(5)
-	list.SetCircle(3)
-	if node := list.CircleNode(); node == nil || node.data.(*testType).Int != 5 || node.next != node {
+	list.LinkTailTo(5)
+	list.LinkTailTo(3)
+	if node := list.CycleEntry(); node == nil || node.data.(*testType).Int != 5 || node.next != node {
 		t.Fatal("cycle should start at the tail and remain unchanged on a second call")
 	}
 }

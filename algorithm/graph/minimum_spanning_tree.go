@@ -21,7 +21,6 @@ func (f *forest) FindSet(a byte) int {
 func (f *forest) Union(a, b byte) {
 	aIdx, bIdx := f.FindSet(a), f.FindSet(b)
 	if aIdx != bIdx {
-		// union
 		for k := range f.F[bIdx] {
 			f.F[aIdx][k] = struct{}{}
 		}
@@ -43,7 +42,6 @@ func (f *forest) AddTree(a byte) {
 	})
 }
 
-// Edge is a weighted connection between two vertices.
 type Edge struct {
 	From, To byte
 	Weight   int
@@ -54,7 +52,6 @@ func (e Edge) String() string {
 }
 
 func initForest(edges []Edge) *forest {
-	// first ,sort edges
 	sort.Slice(edges, func(i, j int) bool {
 		return edges[i].Weight < edges[j].Weight
 	})
@@ -71,44 +68,7 @@ func initForest(edges []Edge) *forest {
 	return f
 }
 
-// can use priority queue
-func adjacentNodes(edges []Edge, visited map[byte]struct{}) map[byte]int {
-	r := make(map[byte]int)
-	for e := range visited {
-		for _, item := range edges {
-			if item.From == e {
-				if _, ok := visited[item.To]; !ok {
-					v, ok := r[item.To]
-					if !ok || v > item.Weight {
-						r[item.To] = item.Weight
-					}
-				}
-			}
-			if item.To == e {
-				if _, ok := visited[item.From]; !ok {
-					v, ok := r[item.From]
-					if !ok || v > item.Weight {
-						r[item.From] = item.Weight
-					}
-				}
-			}
-		}
-	}
-	return r
-}
-
-func minDist(nodes map[byte]int) (byte, int) {
-	min, minNode := INF, byte(' ')
-	for k, v := range nodes {
-		if v < min {
-			min, minNode = v, k
-		}
-	}
-	return minNode, min
-}
-
-// kruskal algorithm
-// Kruskal returns a minimum spanning forest and its total weight.
+// 非连通图返回生成森林。
 func Kruskal(edges []Edge) ([]Edge, int) {
 	edges = append([]Edge(nil), edges...)
 	f := initForest(edges)
@@ -117,7 +77,6 @@ func Kruskal(edges []Edge) ([]Edge, int) {
 	for _, e := range edges {
 		sIdx, eIdx := f.FindSet(e.From), f.FindSet(e.To)
 		if sIdx != eIdx {
-			// union
 			newEdges = append(newEdges, e)
 			weight += e.Weight
 			f.Union(e.From, e.To)
@@ -126,18 +85,44 @@ func Kruskal(edges []Edge) ([]Edge, int) {
 	return newEdges, weight
 }
 
-// prim algorithm
-func prim(edges []Edge, nodeCount int) (map[byte]struct{}, int) {
-	visited := make(map[byte]struct{})
-	visited[edges[0].From] = struct{}{}
-	count := 1
-	r := 0
-	for count < nodeCount {
-		nodes := adjacentNodes(edges, visited)
-		nodeByte, dist := minDist(nodes)
-		r += dist
-		visited[nodeByte] = struct{}{}
-		count++
+// vertexCount 包括孤立点。
+func Prim(edges []Edge, start byte, vertexCount int) (int, bool) {
+	if vertexCount == 0 {
+		return 0, true
 	}
-	return visited, r
+
+	adjacent := make(map[byte][]Edge)
+	for _, edge := range edges {
+		adjacent[edge.From] = append(adjacent[edge.From], edge)
+		adjacent[edge.To] = append(adjacent[edge.To], Edge{From: edge.To, To: edge.From, Weight: edge.Weight})
+	}
+	visited := make(map[byte]bool)
+	candidates := map[byte]int{start: 0}
+	total := 0
+	for len(visited) < vertexCount {
+		var nearest byte
+		found := false
+		for vertex, weight := range candidates {
+			if !found || weight < candidates[nearest] {
+				nearest = vertex
+				found = true
+			}
+		}
+		if !found {
+			return 0, false
+		}
+		total += candidates[nearest]
+		delete(candidates, nearest)
+		visited[nearest] = true
+
+		for _, edge := range adjacent[nearest] {
+			if visited[edge.To] {
+				continue
+			}
+			if weight, exists := candidates[edge.To]; !exists || edge.Weight < weight {
+				candidates[edge.To] = edge.Weight
+			}
+		}
+	}
+	return total, true
 }

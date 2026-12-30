@@ -1,17 +1,10 @@
 package datastructure
 
-func (node *treeNode) heigh() int {
+func (node *treeNode) height() int {
 	if node == nil {
 		return 0
 	}
-	return node.Depth
-}
-
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
+	return node.Height
 }
 
 func (node *treeNode) rightRotate() *treeNode {
@@ -19,8 +12,8 @@ func (node *treeNode) rightRotate() *treeNode {
 	leftRight := left.Right
 	left.Right = node
 	node.Left = leftRight
-	node.Depth = max(node.Left.heigh(), node.Right.heigh()) + 1
-	left.Depth = max(left.Left.heigh(), left.Right.heigh()) + 1
+	node.Height = max(node.Left.height(), node.Right.height()) + 1
+	left.Height = max(left.Left.height(), left.Right.height()) + 1
 	return left
 }
 
@@ -29,8 +22,8 @@ func (node *treeNode) leftRotate() *treeNode {
 	rightLeft := right.Left
 	right.Left = node
 	node.Right = rightLeft
-	node.Depth = max(node.Left.heigh(), node.Right.heigh()) + 1
-	right.Depth = max(right.Left.heigh(), right.Right.heigh()) + 1
+	node.Height = max(node.Left.height(), node.Right.height()) + 1
+	right.Height = max(right.Left.height(), right.Right.height()) + 1
 	return right
 }
 
@@ -40,10 +33,10 @@ func (node *treeNode) leftRotate() *treeNode {
 // 插入节点是不平衡节点的右子树的左边，先右旋，在左旋不平衡节点
 func (node *treeNode) insert(val int) *treeNode {
 	newNode := &treeNode{
-		Data:  val,
-		Left:  nil,
-		Right: nil,
-		Depth: 1,
+		Data:   val,
+		Left:   nil,
+		Right:  nil,
+		Height: 1,
 	}
 	if node == nil {
 		return newNode
@@ -55,7 +48,7 @@ func (node *treeNode) insert(val int) *treeNode {
 	} else {
 		return node
 	}
-	node.Depth = 1 + max(node.Left.heigh(), node.Right.heigh())
+	node.Height = 1 + max(node.Left.height(), node.Right.height())
 	balance := node.balance()
 	if balance > 1 && val < node.Left.Value() {
 		return node.rightRotate()
@@ -84,7 +77,7 @@ func (node *treeNode) delete(val int) *treeNode {
 		node.Right = node.Right.delete(val)
 	} else {
 		if node.Left != nil && node.Right != nil {
-			_, tmpNode := GetNode(node.Right, false)
+			_, tmpNode := leftmostNode(node.Right)
 			node.Data = tmpNode.Data
 			node.Right = node.Right.delete(tmpNode.Value())
 		} else if node.Left != nil {
@@ -96,7 +89,7 @@ func (node *treeNode) delete(val int) *treeNode {
 	if node == nil {
 		return nil
 	}
-	node.Depth = max(node.Left.heigh(), node.Right.heigh()) + 1
+	node.Height = max(node.Left.height(), node.Right.height()) + 1
 	balance := node.balance()
 	if balance > 1 && node.Left.balance() >= 0 {
 		return node.rightRotate()
@@ -119,21 +112,17 @@ func (node *treeNode) balance() int {
 	if node == nil {
 		return 0
 	}
-	return node.Left.heigh() - node.Right.heigh()
+	return node.Left.height() - node.Right.height()
 }
 
-func NewAvlTree() *AvlTree {
-	return &AvlTree{Root: nil}
+func NewAVLTree() *AVLTree {
+	return &AVLTree{Root: nil}
 }
 
-func (tree *AvlTree) Insert(val int) {
+func (tree *AVLTree) Insert(val int) {
 	tree.Root = tree.Root.insert(val)
 }
 
-func (tree *AvlTree) DeleteNode(val int) {
+func (tree *AVLTree) Delete(val int) {
 	tree.Root = tree.Root.delete(val)
-}
-
-func (tree *AvlTree) Display() {
-	tree.Root.Floor()
 }

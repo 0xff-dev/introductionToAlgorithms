@@ -2,7 +2,7 @@ package list
 
 import "testing"
 
-func TestReverseKNode(t *testing.T) {
+func TestReverseGroupsFromTail(t *testing.T) {
 	list := &listNode{
 		Val:  1,
 		Next: nil,
@@ -13,7 +13,7 @@ func TestReverseKNode(t *testing.T) {
 		walker.Next = node
 		walker = node
 	}
-	node := ReverseKNode(list, 4)
+	node := ReverseGroupsFromTail(list, 4)
 	for _, want := range []int{1, 5, 4, 3, 2, 9, 8, 7, 6} {
 		if node == nil || node.Val != want {
 			t.Fatalf("expected next node to contain %d", want)

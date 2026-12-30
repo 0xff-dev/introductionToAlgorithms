@@ -19,8 +19,6 @@ func (node *lfuNode) Less(other *lfuNode) bool {
 	return node.Fre < other.Fre
 }
 
-// lfuList keeps the least frequent item first. Ties favor the older item for
-// eviction. Lookups and sorted insertion take linear time.
 type lfuList struct {
 	header, tail *lfuNode
 	size         int
@@ -85,7 +83,7 @@ func (l *lfuList) Find(key int) *lfuNode {
 	return nil
 }
 
-func (l *lfuList) Dis() {
+func (l *lfuList) Display() {
 	for node := l.header; node != nil; node = node.Next {
 		fmt.Printf("Fre: %d, Val: %d, Time: %s\n", node.Fre, node.Val, node.AddTime)
 	}

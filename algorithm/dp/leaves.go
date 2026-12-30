@@ -1,9 +1,9 @@
 package dp
 
 /*
-	给一个字符串rrrryrryryrry 只包含ry两个字符，转换成rr....yyy.....rrr.的形式，请求最小的修改次数
+给一个字符串rrrryrryryrry 只包含ry两个字符，转换成rr....yyy.....rrr.的形式，请求最小的修改次数
 */
-func ToRYR(leaves []byte) int {
+func MinRYRRecolors(leaves []byte) int {
 	if len(leaves) < 3 {
 		return -1
 	}

@@ -1,10 +1,10 @@
 package datastructure
 
-func (self *listNode) GetData() interface{} {
+func (self *listNode) Value() interface{} {
 	return self.data
 }
 
-func New() *List {
+func NewList() *List {
 	return &List{
 		Size: 0,
 		Head: nil,
@@ -58,13 +58,12 @@ func (self *List) Print() {
 	}
 }
 
-// SetCircle connects the tail to the node at index, counted from zero.
-// An invalid index or a list that already has a cycle is left alone.
-func (self *List) SetCircle(index int) {
+// index 从 0 开始。
+func (self *List) LinkTailTo(index int) {
 	if index < 0 || self.Head == nil {
 		return
 	}
-	if hasCycle, _ := self.HasCircle(); hasCycle {
+	if hasCycle, _ := self.HasCycle(); hasCycle {
 		return
 	}
 	var tail, aimNode *listNode
@@ -79,7 +78,7 @@ func (self *List) SetCircle(index int) {
 	}
 }
 
-func (self *List) HasCircle() (bool, *listNode) {
+func (self *List) HasCycle() (bool, *listNode) {
 	if self.Head == nil {
 		return false, nil
 	}
@@ -96,8 +95,8 @@ func (self *List) HasCircle() (bool, *listNode) {
 	return hasCycle, walker
 }
 
-func (self *List) CircleNode() *listNode {
-	hasCycle, node := self.HasCircle()
+func (self *List) CycleEntry() *listNode {
+	hasCycle, node := self.HasCycle()
 	if hasCycle {
 		walker := self.Head
 		for walker != node {

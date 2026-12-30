@@ -1,7 +1,6 @@
 package graph
 
-// BellmanFord returns the shortest distance from start to end. It reports false
-// if end is unreachable or a negative cycle is reachable from start.
+// 终点不可达或起点可达负环时返回 false。
 func BellmanFord(edges []Edge, start, end byte) (bool, int) {
 	vertices := map[byte]struct{}{start: {}, end: {}}
 	for _, edge := range edges {
@@ -46,8 +45,7 @@ func shorterDistance(distances map[byte]int, edge Edge) (int, bool) {
 	return distance, !known || distance < current
 }
 
-// Dijkstra returns shortest distances to vertices reachable from start.
-// Edge weights must be nonnegative.
+// 边权非负。
 func Dijkstra(edges []Edge, start byte) map[byte]int {
 	adjacent := make(map[byte][]Edge)
 	for _, edge := range edges {

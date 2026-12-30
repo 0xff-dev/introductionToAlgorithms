@@ -1,8 +1,7 @@
 package stringmatch
 
-// NativeMatch returns the byte offsets of all matches, including overlaps.
-// An empty pattern matches at every byte boundary.
-func NativeMatch(pattern, text string) []int {
+// 空模式匹配每个字节边界。
+func NaiveMatch(pattern, text string) []int {
 	matches := make([]int, 0)
 	for start := 0; start <= len(text)-len(pattern); start++ {
 		if text[start:start+len(pattern)] == pattern {
@@ -12,11 +11,10 @@ func NativeMatch(pattern, text string) []int {
 	return matches
 }
 
-// RabinKarp returns the same byte offsets as NativeMatch using a rolling hash.
 func RabinKarp(pattern, text string) []int {
 	size := len(pattern)
 	if size == 0 || size > len(text) {
-		return NativeMatch(pattern, text)
+		return NaiveMatch(pattern, text)
 	}
 
 	const base uint64 = 257
@@ -43,10 +41,9 @@ func RabinKarp(pattern, text string) []int {
 	return matches
 }
 
-// KMP returns the same byte offsets as NativeMatch using a prefix table.
 func KMP(pattern, text string) []int {
 	if len(pattern) == 0 || len(pattern) > len(text) {
-		return NativeMatch(pattern, text)
+		return NaiveMatch(pattern, text)
 	}
 
 	prefix := make([]int, len(pattern))

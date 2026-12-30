@@ -3,12 +3,12 @@ package leetcode
 import "testing"
 
 func TestNAryPreorder(t *testing.T) {
-	tree := &MultiChildNode{
+	tree := &NaryNode{
 		Val: 1,
-		Children: []*MultiChildNode{
+		Children: []*NaryNode{
 			{
 				Val: 3,
-				Children: []*MultiChildNode{
+				Children: []*NaryNode{
 					{
 						Val: 5,
 					},

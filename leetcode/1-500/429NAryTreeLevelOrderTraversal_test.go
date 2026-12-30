@@ -3,18 +3,18 @@ package leetcode
 import "testing"
 
 func TestLevelOrder1(t *testing.T) {
-	tree := &MultiChildNode{
+	tree := &NaryNode{
 		Val: 1,
-		Children: []*MultiChildNode{
-			&MultiChildNode{
+		Children: []*NaryNode{
+			&NaryNode{
 				Val: 3,
-				Children: []*MultiChildNode{
-					&MultiChildNode{Val: 5},
-					&MultiChildNode{Val: 6},
+				Children: []*NaryNode{
+					&NaryNode{Val: 5},
+					&NaryNode{Val: 6},
 				},
 			},
-			&MultiChildNode{Val: 2},
-			&MultiChildNode{Val: 4},
+			&NaryNode{Val: 2},
+			&NaryNode{Val: 4},
 		},
 	}
 

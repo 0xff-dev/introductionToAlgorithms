@@ -1,15 +1,15 @@
 package leetcode
 
-func levelOrder1(root *MultiChildNode) [][]int {
+func levelOrder1(root *NaryNode) [][]int {
 	r := make([][]int, 0)
 	if root == nil {
 		return r
 	}
 	level := 0
-	queue := []*MultiChildNode{root}
+	queue := []*NaryNode{root}
 	for len(queue) > 0 {
 		r = append(r, []int{})
-		nextQueue := make([]*MultiChildNode, 0)
+		nextQueue := make([]*NaryNode, 0)
 		for _, node := range queue {
 			r[level] = append(r[level], node.Val)
 			if len(node.Children) > 0 {

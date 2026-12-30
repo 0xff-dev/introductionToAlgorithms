@@ -1,8 +1,6 @@
 // btree
 package datastructure
 
-import "fmt"
-
 /*
 b树特性
 1. 每个节点有如下的特性
@@ -21,51 +19,37 @@ k1 <= key1 <= k2 <= key2 ...
 const t = 5
 
 type bTreeNode struct {
-	N       int          // key count
-	Keys    []int        // key words
-	Leaf    bool         // is leaf node ? true, false
-	Childes []*bTreeNode // childes pointer array map[string]*bTreeNode限制了类型
+	N        int          // key count
+	Keys     []int        // key words
+	Leaf     bool         // is leaf node ? true, false
+	Children []*bTreeNode // childes pointer array map[string]*bTreeNode限制了类型
 }
 
-type bTree struct {
+type BTree struct {
 	Root *bTreeNode
 }
 
-func (bt *bTreeNode) String() {
-	fmt.Println("key:-------------")
-	for i := 1; i <= bt.N; i++ {
-		fmt.Print(bt.Keys[i], " ")
-	}
-	fmt.Println("child-------")
-	for _, c := range bt.Childes {
-		if c == nil {
-			continue
-		}
-		c.String()
-	}
-}
-
-func newbTreeNode() *bTreeNode {
+func newBTreeNode() *bTreeNode {
 	return &bTreeNode{
-		N:       0,
-		Keys:    make([]int, 2*t), // max = 2*t-1, index from 1
-		Leaf:    true,
-		Childes: make([]*bTreeNode, 2*t), // max = 2*t, because range
+		N:        0,
+		Keys:     make([]int, 2*t), // max = 2*t-1, index from 1
+		Leaf:     true,
+		Children: make([]*bTreeNode, 2*t), // max = 2*t, because range
 	}
 }
 
-func (bt *bTree) Insert(k int) {
+func (bt *BTree) Insert(k int) {
 	if bt.Root == nil {
-		bt.Root = newbTreeNode()
+		bt.Root = newBTreeNode()
 	}
 	root := bt.Root
 	if root.N == 2*t-1 {
 		// full
-		s := newbTreeNode()
+		s := newBTreeNode()
 		bt.Root = s
 		s.N = 0
 		s.Leaf = false
-		s.Childes[0] = root
+		s.Children[0] = root
 		bTreeSplitChild(s, 0)
 		bTreeInsertNonFull(s, k)
 		return
@@ -73,29 +57,26 @@ func (bt *bTree) Insert(k int) {
 	bTreeInsertNonFull(root, k)
 }
 
-func bTreeSearch(root *bTreeNode, k int) *bTreeNode {
-	if root == nil {
-		return nil
+func (bt *BTree) Contains(key int) bool {
+	for node := bt.Root; node != nil; {
+		index := 1
+		for index <= node.N && key > node.Keys[index] {
+			index++
+		}
+		if index <= node.N && key == node.Keys[index] {
+			return true
+		}
+		if node.Leaf {
+			return false
+		}
+		node = node.Children[index-1]
 	}
-
-	index := 1
-	for ; index <= root.N && k > root.Keys[index]; index++ {
-	}
-
-	if index <= root.N && k == root.Keys[index] {
-		return root
-	} else if root.isLeaf() {
-		// leaf node
-		return nil
-	}
-
-	return bTreeSearch(root.Childes[index-1], k)
+	return false
 }
 
-// bTreeSplitChild splits a full child of a non-full parent.
 func bTreeSplitChild(root *bTreeNode, index int) {
-	left := root.Childes[index]
-	right := newbTreeNode()
+	left := root.Children[index]
+	right := newBTreeNode()
 	right.Leaf = left.Leaf
 	right.N = t - 1
 	median := left.Keys[t]
@@ -103,15 +84,15 @@ func bTreeSplitChild(root *bTreeNode, index int) {
 	copy(right.Keys[1:t], left.Keys[t+1:2*t])
 	clear(left.Keys[t : 2*t])
 	if !left.Leaf {
-		copy(right.Childes[:t], left.Childes[t:2*t])
-		clear(left.Childes[t : 2*t])
+		copy(right.Children[:t], left.Children[t:2*t])
+		clear(left.Children[t : 2*t])
 	}
 	left.N = t - 1
 
 	copy(root.Keys[index+2:root.N+2], root.Keys[index+1:root.N+1])
-	copy(root.Childes[index+2:root.N+2], root.Childes[index+1:root.N+1])
+	copy(root.Children[index+2:root.N+2], root.Children[index+1:root.N+1])
 	root.Keys[index+1] = median
-	root.Childes[index+1] = right
+	root.Children[index+1] = right
 	root.N++
 }
 
@@ -132,7 +113,7 @@ func bTreeInsertNonFull(root *bTreeNode, k int) {
 		i--
 	}
 
-	if root.Childes[i].N == 2*t-1 {
+	if root.Children[i].N == 2*t-1 {
 		// full, split
 		bTreeSplitChild(root, i)
 		// Compare with the figures that have been raised
@@ -140,21 +121,21 @@ func bTreeInsertNonFull(root *bTreeNode, k int) {
 			i++
 		}
 	}
-	bTreeInsertNonFull(root.Childes[i], k)
+	bTreeInsertNonFull(root.Children[i], k)
 }
 
 func (bt *bTreeNode) isLeaf() bool {
 	return bt.Leaf
 }
 
-// Delete removes one occurrence of k, if present.
-func (bt *bTree) Delete(k int) {
+// 有重复键时只删除一个。
+func (bt *BTree) Delete(k int) {
 	if bt.Root == nil {
 		return
 	}
 	bTreeDeleteItem(bt.Root, k)
 	if bt.Root.N == 0 && !bt.Root.Leaf {
-		bt.Root = bt.Root.Childes[0]
+		bt.Root = bt.Root.Children[0]
 	}
 }
 
@@ -170,19 +151,19 @@ func bTreeDeleteItem(node *bTreeNode, key int) {
 			node.N--
 			return
 		}
-		left, right := node.Childes[index-1], node.Childes[index]
+		left, right := node.Children[index-1], node.Children[index]
 		switch {
 		case left.N >= t:
 			predecessor := left
 			for !predecessor.Leaf {
-				predecessor = predecessor.Childes[predecessor.N]
+				predecessor = predecessor.Children[predecessor.N]
 			}
 			node.Keys[index] = predecessor.Keys[predecessor.N]
 			bTreeDeleteItem(left, node.Keys[index])
 		case right.N >= t:
 			successor := right
 			for !successor.Leaf {
-				successor = successor.Childes[0]
+				successor = successor.Children[0]
 			}
 			node.Keys[index] = successor.Keys[1]
 			bTreeDeleteItem(right, node.Keys[index])
@@ -196,12 +177,12 @@ func bTreeDeleteItem(node *bTreeNode, key int) {
 	}
 
 	childIndex := index - 1
-	child := node.Childes[childIndex]
+	child := node.Children[childIndex]
 	if child.N == t-1 {
 		switch {
-		case childIndex > 0 && node.Childes[childIndex-1].N >= t:
+		case childIndex > 0 && node.Children[childIndex-1].N >= t:
 			node.borrowFromLeft(childIndex)
-		case childIndex < node.N && node.Childes[childIndex+1].N >= t:
+		case childIndex < node.N && node.Children[childIndex+1].N >= t:
 			node.borrowFromRight(childIndex)
 		case childIndex < node.N:
 			child = node.mergeChildren(childIndex + 1)
@@ -212,43 +193,42 @@ func bTreeDeleteItem(node *bTreeNode, key int) {
 	bTreeDeleteItem(child, key)
 }
 
-// The separator is a key index, so its children are separator-1 and separator.
 func (node *bTreeNode) mergeChildren(separator int) *bTreeNode {
-	left, right := node.Childes[separator-1], node.Childes[separator]
+	left, right := node.Children[separator-1], node.Children[separator]
 	left.Keys[left.N+1] = node.Keys[separator]
 	copy(left.Keys[left.N+2:], right.Keys[1:right.N+1])
-	copy(left.Childes[left.N+1:], right.Childes[:right.N+1])
+	copy(left.Children[left.N+1:], right.Children[:right.N+1])
 	left.N += right.N + 1
 
 	copy(node.Keys[separator:node.N], node.Keys[separator+1:node.N+1])
-	copy(node.Childes[separator:node.N], node.Childes[separator+1:node.N+1])
-	node.Keys[node.N], node.Childes[node.N] = 0, nil
+	copy(node.Children[separator:node.N], node.Children[separator+1:node.N+1])
+	node.Keys[node.N], node.Children[node.N] = 0, nil
 	node.N--
 	return left
 }
 
 func (node *bTreeNode) borrowFromLeft(index int) {
-	left, child := node.Childes[index-1], node.Childes[index]
+	left, child := node.Children[index-1], node.Children[index]
 	copy(child.Keys[2:child.N+2], child.Keys[1:child.N+1])
-	copy(child.Childes[1:child.N+2], child.Childes[:child.N+1])
+	copy(child.Children[1:child.N+2], child.Children[:child.N+1])
 	child.Keys[1] = node.Keys[index]
-	child.Childes[0] = left.Childes[left.N]
+	child.Children[0] = left.Children[left.N]
 	child.N++
 
 	node.Keys[index] = left.Keys[left.N]
-	left.Keys[left.N], left.Childes[left.N] = 0, nil
+	left.Keys[left.N], left.Children[left.N] = 0, nil
 	left.N--
 }
 
 func (node *bTreeNode) borrowFromRight(index int) {
-	child, right := node.Childes[index], node.Childes[index+1]
+	child, right := node.Children[index], node.Children[index+1]
 	child.N++
 	child.Keys[child.N] = node.Keys[index+1]
-	child.Childes[child.N] = right.Childes[0]
+	child.Children[child.N] = right.Children[0]
 
 	node.Keys[index+1] = right.Keys[1]
 	copy(right.Keys[1:right.N], right.Keys[2:right.N+1])
-	copy(right.Childes[:right.N], right.Childes[1:right.N+1])
-	right.Keys[right.N], right.Childes[right.N] = 0, nil
+	copy(right.Children[:right.N], right.Children[1:right.N+1])
+	right.Keys[right.N], right.Children[right.N] = 0, nil
 	right.N--
 }

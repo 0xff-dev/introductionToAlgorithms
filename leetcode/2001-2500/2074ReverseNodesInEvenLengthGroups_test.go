@@ -63,9 +63,9 @@ func TestReverseEvenLengthGroups(t *testing.T) {
 		},
 	}
 	l1 := reverseEvenLengthGroups(l)
-	exp.Dis()
+	t.Log(exp.Values())
 	t.Log("\n")
-	l1.Dis()
+	t.Log(l1.Values())
 	if !reflect.DeepEqual(l1, exp) {
 		t.Fatalf("expect %v get %v", exp, l)
 	}

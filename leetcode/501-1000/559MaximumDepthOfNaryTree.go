@@ -1,6 +1,6 @@
 package leetcode
 
-func maxDepth559(root *MultiChildNode) int {
+func maxDepth559(root *NaryNode) int {
 	if root == nil {
 		return 0
 	}

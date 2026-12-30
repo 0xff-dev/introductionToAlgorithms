@@ -1,31 +1,25 @@
 package leetcode
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 func TestInvertTree(t *testing.T) {
 	tree := &TreeNode{
 		Val:   1,
-		Left:  &TreeNode{Val: 2, Left: nil, Right: nil},
-		Right: &TreeNode{Val: 3, Left: nil, Right: nil},
+		Left:  &TreeNode{Val: 2, Right: &TreeNode{Val: 4}},
+		Right: &TreeNode{Val: 3},
 	}
-
-	newTree := invertTree(tree)
-	newTree.Floor()
-
-	tree = &TreeNode{
-		Val: 4,
-		Left: &TreeNode{
-			Val:   2,
-			Left:  &TreeNode{Val: 1, Left: nil, Right: nil},
-			Right: &TreeNode{Val: 3, Left: nil, Right: nil},
-		},
-		Right: &TreeNode{
-			Val:   7,
-			Left:  &TreeNode{Val: 6, Left: nil, Right: nil},
-			Right: &TreeNode{Val: 9, Left: nil, Right: nil},
-		},
+	want := &TreeNode{
+		Val:   1,
+		Left:  &TreeNode{Val: 3},
+		Right: &TreeNode{Val: 2, Left: &TreeNode{Val: 4}},
 	}
-
-	newTree = invertTree(tree)
-	newTree.Floor()
+	if got := invertTree(tree); !reflect.DeepEqual(got, want) {
+		t.Fatalf("inverted tree levels = %v, want %v with left and right swapped", got.LevelValues(), want.LevelValues())
+	}
+	if invertTree(nil) != nil {
+		t.Fatal("inverting a nil tree should produce nil")
+	}
 }

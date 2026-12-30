@@ -16,5 +16,5 @@ func TestConstruct449(t *testing.T) {
 	s := c.serialize(tree)
 	t.Logf("%s", s)
 	tt := c.deserialize(s)
-	tt.Floor()
+	t.Log(tt.LevelValues())
 }

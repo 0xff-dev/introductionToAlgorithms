@@ -1,7 +1,6 @@
 package datastructure
 
-// TrieNode stores words made of lowercase ASCII letters.
-// Its zero value is an empty trie.
+// 只支持 a-z。
 type TrieNode struct {
 	Count    int // word frequency
 	Children []*TrieNode
@@ -11,7 +10,6 @@ func NewTrieNode() *TrieNode {
 	return &TrieNode{Children: make([]*TrieNode, 26)}
 }
 
-// Insert records one occurrence of str. Inputs outside the alphabet are ignored.
 func (trie *TrieNode) Insert(str string) {
 	if trie == nil {
 		return
@@ -36,7 +34,6 @@ func (trie *TrieNode) Insert(str string) {
 	walker.Count++
 }
 
-// Search returns the number of occurrences of the complete word.
 func (trie *TrieNode) Search(str string) int {
 	walker := trie
 	for i := range len(str) {

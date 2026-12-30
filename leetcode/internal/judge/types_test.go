@@ -1,28 +1,37 @@
 package judge
 
-import "testing"
+import (
+	"reflect"
+	"slices"
+	"testing"
+)
 
-func TestTrieNode(t *testing.T) {
-	baseStr := "abcdefg"
-	trie := &TrieNode{Child: [26]*TrieNode{}, Count: 0}
-	trie.Insert(baseStr)
-
-	if !trie.Search("a") {
-		t.Fatalf("expect true get false")
-	}
-	if !trie.Search("abc") {
-		t.Fatalf("expect true get false")
+func TestListNodeValues(t *testing.T) {
+	var head *ListNode
+	if got := head.Values(); got != nil {
+		t.Fatalf("nil list values = %v, want nil", got)
 	}
 
-	if !trie.Search(baseStr) {
-		t.Fatalf("expect true get false")
+	head = &ListNode{Val: 3, Next: &ListNode{Val: -1, Next: &ListNode{Val: 3}}}
+	want := []int{3, -1, 3}
+	if got := head.Values(); !slices.Equal(got, want) {
+		t.Fatalf("list values = %v, want %v", got, want)
+	}
+}
+
+func TestTreeNodeLevelValues(t *testing.T) {
+	var root *TreeNode
+	if got := root.LevelValues(); got != nil {
+		t.Fatalf("nil tree levels = %v, want nil", got)
 	}
 
-	if trie.Search("abce") {
-		t.Fatalf("expect false get true")
+	root = &TreeNode{
+		Val:   1,
+		Left:  &TreeNode{Val: 2, Right: &TreeNode{Val: 4}},
+		Right: &TreeNode{Val: 3, Left: &TreeNode{Val: 5}},
 	}
-
-	if trie.Search("abcdefgh") {
-		t.Fatalf("expect false get true")
+	want := [][]int{{1}, {2, 3}, {4, 5}}
+	if got := root.LevelValues(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("tree levels = %v, want %v", got, want)
 	}
 }
