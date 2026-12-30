@@ -3,7 +3,7 @@ package leetcode
 import (
 	"math"
 
-	"github.com/emirpasic/gods/trees/redblacktree"
+	"github.com/emirpasic/gods/v2/trees/redblacktree"
 )
 
 func minOperations3666(s string, k int) int {
@@ -12,9 +12,9 @@ func minOperations3666(s string, k int) int {
 	for i := range dist {
 		dist[i] = math.MaxInt32
 	}
-	nodeSets := make([]*redblacktree.Tree, 2)
-	nodeSets[0] = redblacktree.NewWithIntComparator()
-	nodeSets[1] = redblacktree.NewWithIntComparator()
+	nodeSets := make([]*redblacktree.Tree[int, struct{}], 2)
+	nodeSets[0] = redblacktree.New[int, struct{}]()
+	nodeSets[1] = redblacktree.New[int, struct{}]()
 	for i := 0; i <= n; i++ {
 		nodeSets[i%2].Put(i, struct{}{})
 		if i < n && s[i] == '0' {
@@ -30,10 +30,10 @@ func minOperations3666(s string, k int) int {
 		c1, c2 := max(k-n+m, 0), min(k, m)
 		lnode, rnode := m+k-2*c2, m+k-2*c1
 		nodeSet := nodeSets[lnode%2]
-		for m2, found := nodeSet.Ceiling(lnode); found && m2.Key.(int) <= rnode; m2, found = nodeSet.Ceiling(lnode) {
-			dist[m2.Key.(int)] = dist[m] + 1
-			q = append(q, m2.Key.(int))
-			nodeSet.Remove(m2.Key.(int))
+		for m2, found := nodeSet.Ceiling(lnode); found && m2.Key <= rnode; m2, found = nodeSet.Ceiling(lnode) {
+			dist[m2.Key] = dist[m] + 1
+			q = append(q, m2.Key)
+			nodeSet.Remove(m2.Key)
 		}
 	}
 	if dist[0] == math.MaxInt32 {

@@ -1,18 +1,16 @@
 package leetcode
 
-import (
-	"github.com/emirpasic/gods/trees/redblacktree"
-)
+import "github.com/emirpasic/gods/v2/trees/redblacktree"
 
 type MultiSet struct {
-	tree    *redblacktree.Tree
+	tree    *redblacktree.Tree[int, struct{}]
 	counter map[int]int
 	size    int
 }
 
 func NewMultiSet() *MultiSet {
 	return &MultiSet{
-		tree:    redblacktree.NewWithIntComparator(),
+		tree:    redblacktree.New[int, struct{}](),
 		counter: make(map[int]int),
 		size:    0,
 	}
@@ -54,14 +52,14 @@ func (ms *MultiSet) First() (int, bool) {
 	if ms.tree.Empty() {
 		return 0, false
 	}
-	return ms.tree.Left().Key.(int), true
+	return ms.tree.Left().Key, true
 }
 
 func (ms *MultiSet) Last() (int, bool) {
 	if ms.tree.Empty() {
 		return 0, false
 	}
-	return ms.tree.Right().Key.(int), true
+	return ms.tree.Right().Key, true
 }
 
 func (ms *MultiSet) Contains(x int) bool {

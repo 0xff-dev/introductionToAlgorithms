@@ -16,7 +16,6 @@ func minFlipsMonoIncr(s string) int {
 		if s[idx] == '1' {
 			// 前一个以0结尾，目前也想以0结尾，那就需要将1修改为0
 			wantEndWithZero := endWithZero + 1
-			endWithOne = endWithOne
 			if endWithOne > endWithZero {
 				endWithOne = endWithZero
 			}
@@ -26,13 +25,12 @@ func minFlipsMonoIncr(s string) int {
 
 		// 如果当前是0，那么就需要考虑，是否需要调整为1
 		// 以0结尾，那么直接从前一个弄过来
-		endWithZero = endWithZero
 		wantEndWithOne := endWithOne
 		if wantEndWithOne > endWithZero {
 			wantEndWithOne = endWithZero
 		}
 		wantEndWithOne++
-		endWithOne, endWithZero = wantEndWithOne, endWithZero
+		endWithOne = wantEndWithOne
 	}
 
 	if endWithOne > endWithZero {

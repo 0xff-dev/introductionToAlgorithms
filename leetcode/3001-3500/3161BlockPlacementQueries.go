@@ -1,6 +1,6 @@
 package leetcode
 
-import "github.com/emirpasic/gods/trees/redblacktree"
+import "github.com/emirpasic/gods/v2/trees/redblacktree"
 
 func getResults3161(queries [][]int) []bool {
 	const mx = 50000
@@ -45,7 +45,7 @@ func getResults3161(queries [][]int) []bool {
 		return res
 	}
 
-	tree := redblacktree.NewWithIntComparator()
+	tree := redblacktree.New[int, struct{}]()
 	tree.Put(0, struct{}{})
 	tree.Put(mx, struct{}{})
 	update(mx, mx, 1, 0, mx)
@@ -56,11 +56,11 @@ func getResults3161(queries [][]int) []bool {
 			x := q[1]
 			r := mx
 			if node, ok := tree.Ceiling(x + 1); ok {
-				r = node.Key.(int)
+				r = node.Key
 			}
 			l := 0
 			if node, ok := tree.Floor(x - 1); ok {
-				l = node.Key.(int)
+				l = node.Key
 			}
 
 			update(x, x-l, 1, 0, mx)
@@ -70,7 +70,7 @@ func getResults3161(queries [][]int) []bool {
 			x, sz := q[1], q[2]
 			pre := 0
 			if node, ok := tree.Floor(x); ok {
-				pre = node.Key.(int)
+				pre = node.Key
 			}
 			maxSpace := query(0, pre, 1, 0, mx)
 			if x-pre > maxSpace {

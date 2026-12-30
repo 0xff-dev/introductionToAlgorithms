@@ -1,9 +1,9 @@
-# 算法与数据结构
+# DSA
 
 [![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Test](https://img.shields.io/github/actions/workflow/status/0xff-dev/introductionToAlgorithms/test.yml?logo=github&logoColor=white&label=)](https://github.com/0xff-dev/introductionToAlgorithms/actions/workflows/test.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/0xff-dev/introductionToAlgorithms/ci.yml?logo=github&logoColor=white&label=)](https://github.com/0xff-dev/introductionToAlgorithms/actions/workflows/ci.yml)
 
-算法数据结构, 持续更新。
+算法与数据结构练习，持续更新。
 
 ## 基础
 

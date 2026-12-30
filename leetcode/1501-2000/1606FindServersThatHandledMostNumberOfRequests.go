@@ -3,7 +3,7 @@ package leetcode
 import (
 	"container/heap"
 
-	"github.com/emirpasic/gods/trees/redblacktree"
+	"github.com/emirpasic/gods/v2/trees/redblacktree"
 )
 
 type BusyServer struct {
@@ -29,7 +29,7 @@ func (h *MinHeap1606) Pop() interface{} {
 
 func busiestServers(k int, arrival []int, load []int) []int {
 	// 可用服务器集合，用红黑树存储，支持 O(log k) 的查找和删除
-	available := redblacktree.NewWithIntComparator()
+	available := redblacktree.New[int, bool]()
 	for i := 0; i < k; i++ {
 		available.Put(i, true)
 	}
@@ -62,10 +62,10 @@ func busiestServers(k int, arrival []int, load []int) []int {
 		// 在红黑树中寻找第一个 >= target 的 key
 		node, found := available.Ceiling(target)
 		if found {
-			serverId = node.Key.(int)
+			serverId = node.Key
 		} else {
 			// 如果没有找到 >= target 的，回绕到树中的最小值（即最小的 ID）
-			serverId = available.Left().Key.(int)
+			serverId = available.Left().Key
 		}
 
 		// 步骤 4：分配服务器

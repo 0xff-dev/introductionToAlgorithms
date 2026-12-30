@@ -53,7 +53,6 @@ func smallestNumber3348(num string, t int64) string {
 	}
 
 	var ans strings.Builder
-	t = t
 	for i := 9; i > 1; i-- {
 		for t%int64(i) == 0 {
 			ans.WriteByte(byte('0' + i))
